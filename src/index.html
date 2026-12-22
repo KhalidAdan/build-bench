@@ -13,7 +13,8 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ecebf0,#15121e);--panel:light-dark(#f8f7fc,#1f1b2b);--line:light-dark(#cdc9dc,#3b3551);
 --ink:light-dark(#1c1533,#eeebf7);--soft:light-dark(#5b5478,#aca5c6);--plastic:light-dark(#a9a4be,#635c7e);
---green:light-dark(#0b7a60,#4fc4a1);--on:light-dark(#fff,#0d1f1a);--red:light-dark(#a02c45,#f08a9d)}
+--green:light-dark(#0b7a60,#4fc4a1);--on:light-dark(#fff,#0d1f1a);--red:light-dark(#a02c45,#f08a9d);
+--p1:light-dark(#2a5fc9,#5b8def);--p2:light-dark(#ae6400,#c98500);--onp:light-dark(#fff,#15121e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;overflow-x:clip}
@@ -41,7 +42,8 @@ button.go{background:var(--green);border-color:var(--green);color:var(--on);font
 
 <style>
 header{display:flex;align-items:center;gap:10px;padding-block:14px}
-.mark{white-space:nowrap;flex:none;font-style:italic;font-weight:500;font-size:25px;margin-right:auto}
+.mark{white-space:nowrap;flex:none;font-style:italic;font-weight:500;font-size:25px;margin-right:6px}
+#status{margin-left:auto}@media(max-width:560px){.mark{margin-right:auto}#status{margin-left:0}}
 #status{font-size:15px;line-height:1.25;text-align:right}
 #status.bad{color:var(--red)}
 #status:empty{display:none}
@@ -70,8 +72,10 @@ nav .bar{grid-column:1/-1;height:4px}
 }
 </style>
 <div class="wrap">
-  <header><div class="mark">Build bench</div><span id="status" class="soft" role="status"></span><button id="unlock" hidden>Unlock</button><button id="add" hidden>Add army</button></header>
-  <div class="cols">
+  <header><div class="mark">Build bench</div><div id="tabs" role="group" aria-label="View" hidden><button data-tab="armies">Armies</button><button data-tab="calendar">Calendar</button></div><span id="status" class="soft" role="status"></span><button id="unlock" hidden>Unlock</button><button id="setBtn" hidden>Settings</button><button id="add" hidden>Add army</button></header>
+  <div id="timing" hidden></div>
+  <div id="cal" hidden></div>
+  <div class="cols" id="armies">
     <nav id="nav" aria-label="Armies"></nav>
     <style>
     .top{display:flex;gap:12px;align-items:start;justify-content:space-between}
@@ -153,9 +157,130 @@ due: 2028-06-30
   <form id="lockForm"><label for="key">Edit key</label><input id="key" type="password" autocomplete="current-password" required><p id="lockErr" class="err" role="alert"></p>
   <div class="row"><button class="go">Unlock</button><button type="button" id="lockCancel">Cancel</button></div></form>
 </dialog>
-<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" hidden></div>
+<style>
+#tabs,.seg{display:flex;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+#tabs button,.seg button{border:0;border-radius:0;background:none;min-height:42px}
+#tabs button+button,.seg button+button{border-left:1px solid var(--line)}
+#tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+#tabs button:focus-visible,.seg button:focus-visible{outline-offset:-3px}
+#timing{display:flex;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--green);border-radius:10px;padding:4px 4px 4px 14px;margin-bottom:14px}
+#timing span{margin-right:auto}#timing output{font-weight:600;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.late{color:var(--red);font-weight:500}.small{font-size:15px}
+.pbs{display:inline-flex;gap:2px;flex:none}
+.pb{font-style:normal;font-weight:600;font-size:13px;line-height:18px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:inline-block;text-align:center;color:var(--onp);flex:none}
+.pb.p1{background:var(--p1)}.pb.p2{background:var(--p2)}
+h2 .facts{display:inline-flex;gap:8px;align-items:center}
+.by{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);flex:none;white-space:nowrap}
+.by::after{content:"";width:6px;height:6px;margin:-3px 2px 0;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.by:hover{border-color:var(--soft)}.by:focus-within{outline:3px solid var(--green);outline-offset:2px}
+.by select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0!important;opacity:0;cursor:pointer}.by option{color:var(--ink);background:var(--panel)}
+.step .by{margin-right:10px}.lb>span:first-child{display:block;font-size:15px;color:var(--soft);margin-bottom:3px}nav small .pbs{vertical-align:1px;margin-block:-4px}.set .by{font-size:16px;color:var(--ink)}
+#sheet .by{font-size:16px;min-height:40px}.units{margin-top:12px}.units summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.acts,.set{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.set{align-items:end;gap:10px 14px;margin-top:14px}
+.set label{font-size:15px;color:var(--soft)}
+.set select,.set input[type=date]{display:block;color:var(--ink);margin-top:3px;min-height:44px}
+select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}
+.set select,.set input[type=date]{width:auto;background:var(--panel)}
+label.tick{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-weight:400;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--green);margin:0}
+button.link{border:0;background:none;padding:0 2px;min-height:32px;text-decoration:underline;text-underline-offset:3px;white-space:normal;text-align:left}
+button:disabled{cursor:default;opacity:.5}
+#sheet button:disabled{opacity:.5}
 
-<script type="text/plain" id="seed"></script>
+.tools{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:12px}
+.tools h1{font-size:30px;min-width:6.6em;text-align:center}
+.mv,.do{display:flex;gap:6px;align-items:center}.mv button[data-by]{width:44px;padding:0;font-size:24px;line-height:1}
+.do{margin-left:auto}
+.seg .pb{margin-right:2px}
+.note{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 6px 6px 14px;margin-bottom:12px}
+.note>span{flex:1 1 200px}.note.bad{border-color:var(--red)}.note.bad b{color:var(--red)}
+.note.place{position:sticky;top:8px;z-index:5;border:2px solid var(--green);box-shadow:0 6px 24px rgb(20 14 40/.18)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:24px;align-items:start;padding-bottom:88px}
+.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:14px;color:var(--soft);padding:0 1px 4px}.dow span{padding-left:8px}
+.wk{position:relative;margin:0 0 10px;padding:0;border-radius:10px;background:var(--panel);overflow:clip}
+.wk.now{border:2px solid var(--green)}.wk.past{background:none}.wk.over{border-color:var(--red)}
+.wk.aim,.box.aim{outline:3px solid var(--green);outline-offset:1px}
+.wh{display:flex;flex-wrap:wrap;gap:2px 18px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:0;background:none;text-align:left;align-items:center;white-space:normal;font-size:15px}
+.wh:disabled{opacity:1}.wh:hover:not(:disabled) .wn b{text-decoration:underline;text-underline-offset:3px}
+.wn{display:flex;gap:8px;align-items:baseline;margin-right:auto}.wn b{font-weight:600;font-size:16px}.wn em{font-style:normal;font-weight:600;color:var(--green)}
+.caps{display:flex;flex-wrap:wrap;gap:2px 18px}
+.cap{display:inline-flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}.cap b{font-weight:600}
+.cap em{font-style:normal;font-weight:600}.cap.over b,.cap em{color:var(--red)}
+.meter{width:56px;height:6px;border-radius:3px;background:light-dark(#d8d5e3,#322d45);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px}.meter.p1 i{background:var(--p1)}.meter.p2 i{background:var(--p2)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.d{display:flex;flex-wrap:wrap;gap:2px 5px;align-content:start;align-items:center;min-height:44px;padding:4px 7px;border:0;border-left:1px solid var(--line);border-radius:0;background:none;text-align:left;font-size:15px;white-space:normal}
+.d:first-child{border-left:0}.d.out .dn{opacity:.75}.d .dn{color:var(--soft);font-variant-numeric:tabular-nums;width:100%;line-height:1.3}
+.d.today .dn{color:var(--green);font-weight:600}.d.today{box-shadow:inset 0 3px var(--green)}
+.cnt{display:inline-flex;gap:3px;align-items:center;font-weight:600;color:var(--green)}.cnt.anon{width:100%}.pb.p0{border:1.5px dashed var(--soft);background:none}.dt{color:var(--soft);font-size:14px}
+.tasks{display:grid;gap:5px;padding:7px 8px 8px;border-top:1px solid var(--line)}
+.task{position:relative;display:flex;gap:8px;align-items:center;width:100%;min-height:44px;padding:4px 10px 6px;border:1px solid var(--c);border-radius:8px;background:color-mix(in oklab,var(--c) 11%,var(--bg));text-align:left;overflow:hidden;font-size:16px;touch-action:manipulation;user-select:none}
+.task.p1{--c:var(--p1)}.task.p2{--c:var(--p2)}.task.pboth{--c:var(--plastic)}
+.task:hover:not(:disabled){border-color:var(--ink)}
+.tn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tn b{font-weight:600}
+.tm{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}.tm em{font-style:normal;font-weight:600;color:var(--red)}
+.task.late{border:2px solid var(--red)}.task.done{border-color:var(--green)}.task.done .tm{color:var(--green);font-weight:600}
+.task.cl{border-top-left-radius:0;border-bottom-left-radius:0;border-left-style:dashed}.task.cr{border-top-right-radius:0;border-bottom-right-radius:0;border-right-style:dashed}
+.fillbar{position:absolute;left:0;bottom:0;height:4px;background:var(--green)}
+.grip{display:none;width:22px;align-self:stretch;margin:-4px -10px -6px 0;cursor:ns-resize;background:radial-gradient(circle,var(--soft) 1.5px,transparent 2px) center/7px 7px;opacity:.55}
+@media(hover:hover) and (pointer:fine){.grip{display:block}[data-drag]{cursor:grab}.grip:hover{opacity:1}}
+@media not ((hover:hover) and (pointer:fine)){.mouse{display:none}}
+.dragging,.dragging *{cursor:grabbing!important;user-select:none!important}
+.ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 12px;font-weight:600;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.put{position:absolute;inset:0;width:100%;height:100%;border:2px dashed var(--green);border-radius:10px;background:none}
+.put:hover:not(:disabled),.put:focus-visible{background:color-mix(in oklab,var(--green) 18%,transparent);border-style:solid;border-color:var(--green)}
+.here{background:var(--green);color:var(--on);border-radius:6px;padding:1px 9px;font-weight:600;font-size:15px;white-space:nowrap}
+.box{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;padding:12px 14px}
+.box details{border-top:1px solid var(--line)}.box p+details{margin-top:8px}
+summary{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary b{font-weight:500;flex:1}summary::before{content:"";width:7px;height:7px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}details[open]>summary::before{transform:rotate(45deg)}
+.un{display:flex;gap:8px;align-items:center;width:100%;margin-bottom:5px;padding:4px 10px;text-align:left;white-space:normal;line-height:1.25;background:var(--bg);user-select:none}
+.un>span:nth-child(2){flex:1}.un b{font-weight:600}.un[aria-pressed=true]{border:2px solid var(--green)}
+.fin{padding:6px 0;line-height:1.35}.fin>*{display:block}.fin .pb{display:inline-block}.fin b{font-weight:500}.fin .soft{font-size:15px}.fin+.fin{border-top:1px solid var(--line)}
+.fin button.link{min-height:28px}
+.fin.big b{font-weight:600}
+.year{min-width:0}.ms{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:4px}
+.ms button{padding:0;border-color:transparent;background:none;border-left:1px solid var(--line);border-radius:0;text-align:left;padding-left:6px}.ms .cur{font-weight:600;color:var(--green)}.ms .slim{display:none}
+.yr{padding:8px 0 14px;border-top:1px solid var(--line)}.yl{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;font-size:15px}.yl button{border:0;background:none;padding:0;display:flex;gap:8px;align-items:center;font-size:17px}.yl button b{font-weight:600}.yl button:hover b{text-decoration:underline;text-underline-offset:3px}
+.track{position:relative;height:26px;margin-top:2px}.track i{position:absolute;top:0;bottom:0}
+.track .ln{width:1px;background:var(--line)}.track .span{top:11px;bottom:11px;background:var(--plastic);opacity:.7}
+.track .sg{border-radius:4px;border:0;box-shadow:inset 0 0 0 1px var(--bg)}.track .sg{top:4px;bottom:4px;min-width:4px}
+.track .p1,.k.p1{background:var(--p1)}.track .p2,.k.p2{background:var(--p2)}.track .pdone,.k.pdone{background:var(--green)}
+.track .pboth,.k.pboth{background:linear-gradient(var(--p1) 50%,var(--p2) 50%)}
+.track .tod{width:2px;background:var(--green);top:-4px;bottom:-4px}
+.track .due{width:3px;margin-left:-3px;background:var(--ink);top:-3px;bottom:-3px}.track .due::before{content:"";position:absolute;right:0;top:0;border:solid transparent;border-width:0 9px 8px 0;border-right-color:var(--ink)}
+.track .miss,.track .miss::before{background-color:var(--red)}.track .miss::before{background:none;border-right-color:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.key span{display:inline-flex;gap:6px;align-items:center}.k{width:16px;height:12px;border-radius:3px}.k.kd{width:3px;height:16px;background:var(--ink);border-radius:0}
+.empty{padding:28px 0}.foot{margin-top:8px}
+#sheet .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}#sheet label{font-size:16px}#sheet label>select,#sheet label>input:not([type=checkbox]){margin-top:5px}
+#sheet label .small{display:block;font-weight:400;margin-top:3px}.lab{font-weight:600;margin-top:16px!important}#sheet .grid2 .lab{display:block;margin:12px 0 5px!important;font-weight:500;font-size:16px}
+#sheet p.row{margin-top:14px}
+.stepper{display:flex;align-items:center;gap:4px}.stepper button{width:44px;padding:0;font-size:22px}.stepper output{flex:1;text-align:center;font-weight:600}
+.preview{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;display:grid;gap:4px}
+.moves{list-style:none;margin:6px 0 0;padding:0}.moves li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.moves li>span:nth-child(2){flex:1 1 190px}.moves b{font-weight:500}
+.line{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.line>span{flex:1}.line b{font-weight:600}.line>span b{font-weight:500}
+.pick{display:grid;gap:10px;margin-top:14px}.pick button{min-height:56px;font-size:19px;font-weight:600}.pick [aria-pressed=true]{border:2px solid var(--green)}
+#toast{z-index:30;max-width:calc(100vw - 24px)}#toast.plain{padding:12px 16px}#toast button{padding:0 10px}#toast span{padding-block:4px}
+@media(max-width:960px){.cgrid{grid-template-columns:minmax(0,1fr)}.do{margin-left:0}}
+@media(max-width:560px){
+  #tabs{order:4;width:100%}#tabs button{flex:1}
+  .tools{gap:8px}.tools .seg{flex:1 1 40%}.tools .nm{display:none}.tools .mv{order:-1}.tools .seg button{flex:1;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+  .tools h1{font-size:27px;min-width:0;flex:1}.mv{width:100%}.do{width:100%}.do button{flex:1;padding:0 6px}
+  .wh{padding:6px 8px}.caps{width:100%;gap:2px 14px}.cap{font-size:15px}.meter{width:34px}
+  .d{padding:3px 4px;font-size:14px;min-height:46px}.dow span{padding-left:4px}.tasks{padding-inline:6px}.task{padding-inline:8px}
+  .ms .wide{display:none}.ms .slim{display:inline}.ms button{padding-left:0;text-align:center}
+  .wn{width:100%}.here{margin-left:auto}.wk.quiet .wn,.wk.quiet .caps{width:auto}
+  .tn{white-space:normal;line-height:1.25;font-size:15px}.tl{display:block}
+  .note.place{gap:6px;padding:8px}.note.place>span{flex-basis:100%;padding-inline:4px}.note.place button{flex:1}
+  .set label:not(.tick){flex:1 1 44%}.set select,.set input[type=date]{width:100%}.set>button{flex:1 1 100%}
+  #sheet .wide1{grid-column:1/-1}.stepper output{font-size:15px;white-space:nowrap}.stepper button{width:40px}
+}
+</style>
+
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -165,200 +290,925 @@ const many = (n, w) => `${num(n)} ${w}${n === 1 ? "" : "s"}`;
 const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
 const slug = s => s.normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 
-/* Dates are local calendar days */
-const DAY = 864e5;
-const day = s => { const m = /^(\d{4})-(\d\d?)-(\d\d?)$/.exec(s || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null };
-const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d };
-const short = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(d.getFullYear() !== new Date().getFullYear() && d - today() > 330 * DAY ? { year: "numeric" } : {}) });
+/* Dates are local calendar days, held as whole days since 1970, so clock changes can't stretch or shrink a week */
+const DAY = 864e5, dn = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / DAY);
+const day = s => { const m = /^(\d{4})-(\d\d?)-(\d\d?)$/.exec(s || ""); return m ? dn(+m[1], +m[2], +m[3]) : null };
+const localDay = d => dn(d.getFullYear(), d.getMonth() + 1, d.getDate());
+const today = () => localDay(new Date());
+const iso = n => new Date(n * DAY).toISOString().slice(0, 10);
+const ymd = n => iso(n).split("-").map(Number);
+const monday = n => n - ((n - 4) % 7 + 7) % 7;
+const fmt = (n, o) => new Date(n * DAY).toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
+const short = n => fmt(n, { day: "numeric", month: "short", ...(ymd(n)[0] !== ymd(today())[0] && Math.abs(n - today()) > 330 ? { year: "numeric" } : {}) });
+const weekName = (w, year = true) => { const e = w + 6, f = n => fmt(n, { day: "numeric", month: "short" }), y = ymd(e)[0]; return (ymd(w)[1] === ymd(e)[1] ? `${ymd(w)[2]}–${f(e)}` : `${f(w)} – ${f(e)}`) + (year && y !== ymd(today() + 60)[0] && y !== ymd(today())[0] ? ` ${y}` : "") };
 
-/* The list format: # army, key: value, ## step, "10 Unit [vehicle] | points | loadout" */
+/* Two builders. The lists hold their names; ticks, hours and time hold 1 or 2. */
+let cfg = { name1: "", name2: "", hours1: 4, hours2: 4, gap: 0, foot: 20, hero: 45, mount: 30, bike: 40, vehicle: 150, monster: 180 };
+let me = keep.get("bench-me", null);
+const BOTH = [1, 2], nameOf = p => cfg["name" + p] || `Builder ${p}`;
+const initial = p => {
+  const [x, y] = [p, 3 - p].map(q => [...cfg["name" + q]]), cap = s => s[0].toUpperCase() + s.slice(1).join("");
+  if (!x.length) return String(p);
+  if (!y.length || x[0].toLowerCase() !== y[0].toLowerCase()) return cap(x.slice(0, 1));
+  const two = s => s.slice(0, 2).join("").toLowerCase();
+  return two(x) !== two(y) ? cap(x.slice(0, 2)) : cap(x.slice(0, 1)) + p;
+};
+const badge = p => `<i class="pb p${p}" title="${esc(nameOf(p))}">${esc(initial(p))}</i>`;
+const badges = own => `<span class="pbs" aria-label="${esc(own.map(nameOf).join(" and "))}">${own.map(badge).join("")}</span>`;
+const whoIs = n => { n = (n || "").trim().toLowerCase(); return n === "both" ? BOTH : n && n === cfg.name1.toLowerCase() ? [1] : n && n === cfg.name2.toLowerCase() ? [2] : null };
+
+/* The list format: # army, key: value, ## [date [to date]] step [@Name], "10 Unit [vehicle 6h] [@Name] | points | loadout".
+   read() in worker.js must number units the same way, because ticks hang off these ids. */
 function parse(text) {
-  const a = { name: "", steps: [], n: 0, pts: 0 }, seen = {};
+  const a = { name: "", steps: [], n: 0, pts: 0 }, seen = {}, lines = text.split("\n");
   let step;
-  for (const raw of text.split("\n")) {
+  lines.forEach((raw, at) => {
     const l = raw.trim();
     let m;
-    if (!l) continue;
+    if (!l) return;
     if (m = /^##\s*(.*)$/.exec(l)) {
-      const d = /^(\d{4}-\d\d?-\d\d?)\s*(.*)$/.exec(m[1]);
-      a.steps.push(step = { date: d ? day(d[1]) : null, title: d ? d[2] : m[1], units: [] });
+      const d = /^(\d{4}-\d\d?-\d\d?)(?:\s+to\s+(\d{4}-\d\d?-\d\d?))?\s*/i.exec(m[1]);
+      let title = d ? m[1].slice(d[0].length) : m[1], w = /(?:^|\s)@(\S[^@]*)$/.exec(title), who = w && whoIs(w[1]);
+      if (who) title = title.slice(0, w.index);
+      const date = d ? day(d[1]) : null;
+      a.steps.push(step = { at, line: l, date, end: d?.[2] ? Math.max(date, day(d[2])) : date, when: d ? d[0].trim() : "", title: title.trim(), who, by: who ? "@" + w[1] : "", units: [] });
     } else if (m = /^#\s*(.+)$/.exec(l)) a.name ||= m[1];
-    else if (!step && (m = /^(game|start|due|points|note):\s*(.*)$/i.exec(l))) a[m[1].toLowerCase()] = m[2];
+    else if (!step && (m = /^(game|start|due|points|note|builder):\s*(.*)$/i.exec(l))) a[m[1].toLowerCase()] = m[2];
     else {
       const [head, pts, ...note] = l.replace(/^[-*•]\s+/, "").split("|").map(s => s.trim());
-      const c = /^(\d+)\s*[x×]?\s+(.+)$/.exec(head), k = /\[(mount|bike|vehicle|monster)\]/i.exec(head);
-      const name = (c ? c[2] : head).replace(/\s*\[[a-z]+\]/i, "");
-      if (!name) continue;
+      const c = /^(\d+)\s*[x×]?\s+(.+)$/.exec(head), k = /\[(mount|bike|vehicle|monster)(?:\s+[\d.]+\s*h)?\]/i.exec(head), h = /\[(?:[a-z]+\s+)?(\d+(?:\.\d+)?)\s*h\]/i.exec(head);
+      const full = (c ? c[2] : head).replace(/\s*\[[a-z]+\]/i, "").replace(/\s*\[(?:[a-z]+\s+)?\d+(?:\.\d+)?\s*h\]/i, ""), name = full.replace(/\s+@\S[^@]*$/, "");
+      if (!name) return;
+      // A name nobody here has stays in view as part of the unit's name, but never in its id.
+      const by = full.slice(name.length).trim(), whose = by ? whoIs(by.slice(1)) : null;
       let id = slug(name) || "unit";
       seen[id] = (seen[id] || 0) + 1;
       if (seen[id] > 1) id += "-" + seen[id];
-      if (!step) a.steps.push(step = { date: null, title: "", units: [] });
-      const u = { id, name, n: Math.min(200, Math.max(1, c ? +c[1] : 1)), kind: k ? k[1].toLowerCase() : "foot", pts: parseFloat((pts || "").replace(/,/g, "")) || 0, note: note.join(" | ") };
+      if (!step) a.steps.push(step = { at, line: "", date: null, end: null, when: "", title: "", who: null, by: "", units: [] });
+      const u = { id, at, by, who: whose, name: whose ? name : full, n: Math.min(200, Math.max(1, c ? +c[1] : 1)), kind: k ? k[1].toLowerCase() : "foot", hours: h ? +h[1] : null, pts: parseFloat((pts || "").replace(/,/g, "")) || 0, note: note.join(" | ") };
       step.units.push(u); a.n += u.n; a.pts += u.pts;
     }
-  }
+  });
+  a.top = a.steps[0]?.at ?? lines.length;
   a.steps = a.steps.filter(s => s.units.length);
+  for (const s of a.steps) s.key = s.units[0].id;
   if (!a.n) a.pts = parseFloat((a.points || "").replace(/,/g, "")) || 0;
-  a.start = day(a.start); a.due = day(a.due);
+  a.start = day(a.start); a.due = day(a.due); a.who = whoIs(a.builder);
   return a;
 }
+const stepName = s => s.title || (s.units.length > 1 ? `${s.units[0].name} +${s.units.length - 1}` : s.units[0].name);
+/* Whose a unit is: its own @Name, else the step's, else the army's, else both. A step belongs to whoever still has something to build in it. */
+const stepWho = (a, s) => s.who || a.who || BOTH, unitWho = (a, s, u) => u.who || stepWho(a, s);
+const owners = (a, s) => { const todo = s.units.filter(u => get(a, u) < u.n), l = (todo.length ? todo : s.units).map(u => unitWho(a, s, u)); return BOTH.filter(p => l.some(o => o.includes(p))) };
+const byName = v => v === "both" ? "@both" : v ? "@" + nameOf(+v) : "";
+const byValue = w => w ? w.length > 1 ? "both" : String(w[0]) : "";
+const from = s => s.date === null ? null : monday(s.date), to = s => s.date === null ? null : monday(s.end);
+const whenText = s => s.date === null ? "" : from(s) === to(s) ? `Week of ${short(s.date)}` : `${short(from(s))} to ${short(to(s) + 6)}`;
+function heading(s, c) {
+  const when = "from" in c ? c.from === null ? "" : iso(c.from) + (c.to > c.from ? ` to ${iso(c.to + 6)}` : "") : s.when;
+  return ["##", when, s.title, "by" in c ? c.by : s.by].filter(Boolean).join(" ");
+}
+function swapHeading(text, key, was, now) {
+  const s = parse(text).steps.find(s => s.key === key), lines = text.split("\n");
+  if (!s || s.line !== was) return null;
+  if (!was) lines.splice(s.at, 0, now); else if (!now) lines.splice(s.at, 1); else lines[s.at] = lines[s.at].replace(was, () => now);
+  return lines.join("\n");
+}
+/* Puts "@Name" at the end of a unit's name, swaps it or takes it off. The rest of the line stays exactly as it was. */
+function swapUnit(text, id, was, now) {
+  const u = parse(text).steps.flatMap(s => s.units).find(u => u.id === id), lines = text.split("\n");
+  if (!u || u.by !== was) return null;
+  const l = lines[u.at], cut = l.indexOf("|"), head = cut < 0 ? l : l.slice(0, cut), bare = was ? head.replace(/^(.*?\S)\s+@\S[^@]*?(\s*(?:\[[^\]]*\]\s*)*)$/, "$1$2") : head;
+  lines[u.at] = (now ? bare.replace(/\s*$/, end => " " + now + end) : bare) + l.slice(head.length);
+  return lines.join("\n");
+}
+function setDetail(a, field, value) {
+  const lines = a.text.split("\n"), re = new RegExp(`^\\s*${field}:`, "i"), i = lines.findIndex((l, i) => i < a.top && re.test(l));
+  if (i >= 0) value ? lines[i] = `${field}: ${value}` : lines.splice(i, 1);
+  else if (value) { let at = 0; lines.forEach((l, i) => { if (i < a.top && /^\s*(#\s*[^#]|(game|start|due|points|note|builder):)/i.test(l)) at = i + 1 }); lines.splice(at, 0, `${field}: ${value}`) }
+  return lines.join("\n");
+}
 
-/* State. The page keeps ticks on the site; the preview keeps them in this browser. */
-const seed = $("#seed").textContent.trim(), LOCAL = !!seed;
-let armies = [], done = {}, week = {}, canEdit = LOCAL, keySet = true, loaded = false;
-let sel = keep.get("bench-sel", null), shut = new Set(), pending = keep.get("bench-pending", {}), editing = null, fresh = "";
-const get = (a, u) => Math.min(u.n, done[a.id]?.[u.id] || 0);
+/* State. Ticks wait in a queue on this device until the site has them, as changes rather than totals. */
+let armies = [], done = {}, history = [], timeRows = [], weeks = {}, canEdit = false, keySet = true, loaded = false, version = -1, writes = 0, saving = 0, drag = null, shownDay = 0;
+let tab = keep.get("bench-tab", "armies"), sel = keep.get("bench-sel", null), shut = new Set(), editing = null, fresh = "", earlierMode = false;
+let queue = keep.get("bench-queue", []);
+const editQueue = fn => { queue = fn(keep.get("bench-queue", null) ?? queue); keep.set("bench-queue", queue) };
+const get = (a, u) => { let n = Math.min(u.n, done[a.id]?.[u.id] || 0); for (const q of queue) if (q.path === "/ticks" && q.army === a.id && q.unit === u.id) n = Math.max(0, Math.min(u.n, n + q.delta)); return n };
 const built = (a, units = a.steps.flatMap(s => s.units)) => units.reduce((t, u) => { const d = get(a, u); t.n += d; t.pts += u.pts * d / u.n; t.of += u.n; return t }, { n: 0, pts: 0, of: 0 });
 /* Armies are listed by game, in the order each game first appears. Ones with no game go last. */
 const gameOf = a => (a.game || "").trim(), sameGame = (a, b) => gameOf(a).toLowerCase() === gameOf(b).toLowerCase();
 const byGame = list => list.reduce((g, a) => { const x = g.find(x => sameGame(x[0], a)); x ? x.push(a) : g.push([a]); return g }, []).sort((x, y) => !gameOf(x[0]) - !gameOf(y[0]));
 const isDone = (a, s) => s.units.every(u => get(a, u) === u.n);
 const current = () => armies.find(a => a.id === sel) || armies.find(a => a.n && built(a).n < a.n) || armies[0];
+const armyOf = id => armies.find(a => a.id === id), find = (id, key) => { const a = armyOf(id), s = a?.steps.find(s => s.key === key); return s ? [a, s] : [] };
+
+/* Hours. Everything is in minutes until it's shown, and "~" marks an estimate. */
+const each = u => u.hours !== null ? u.hours * 60 / u.n : cfg[u.kind === "foot" ? u.n === 1 ? "hero" : "foot" : u.kind];
+const left = (a, units) => units.reduce((t, u) => t + (u.n - get(a, u)) * each(u), 0);
+const leftAll = a => a.steps.reduce((t, s) => t + left(a, s.units), 0);
+const hrs = m => m < 59.5 ? `${Math.round(m)}m` : `${+(m / 60).toFixed(1)}h`;
+const est = m => "~" + hrs(m);
+/* Logged time is exact, to the minute */
+const exact = m => { m = Math.round(m); const h = Math.floor(m / 60); return !h ? `${m}m` : m % 60 ? `${h}h ${m % 60}m` : `${h}h` };
+const timeRow = q => ({ ...q, day: q.day ? day(q.day) : null });
+const allTime = () => [...timeRows, ...queue.filter(q => q.path === "/time").map(timeRow)];
+const spent = (a, s) => allTime().filter(t => t.army === a.id && (!s || s.units.some(u => u.id === t.unit)));
+const sum = rows => rows.reduce((t, r) => t + r.minutes, 0);
+/* What was built on which day: { day, who, army, unit, n } */
+const builds = () => [...history, ...queue.filter(q => q.path === "/ticks" && q.delta > 0 && !q.undo && !q.earlier).map(q => ({ ...q, day: day(q.day), n: q.delta }))];
+
+/* Build next: this person's earliest planned unfinished step, or list order if nothing is planned */
+function nextStep(a) {
+  const mine = a.steps.filter(s => !isDone(a, s) && (!me || owners(a, s).includes(me)));
+  return mine.filter(s => s.date !== null).sort((x, y) => from(x) - from(y) || to(x) - to(y))[0] || mine[0];
+}
 
 function take(rows) { armies = rows.map(r => ({ ...parse(r.text), id: r.id, text: r.text })) }
+const retext = (id, text) => { armies = armies.map(a => a.id === id ? { ...parse(text), id, text } : a) };
 function shutDone() { const a = current(); shut = new Set(a ? a.steps.flatMap((s, i) => isDone(a, s) ? [i] : []) : []) }
 function status(t, bad) { $("#status").textContent = t; $("#status").classList.toggle("bad", !!bad) }
 const call = (path, method, body) => fetch("/api" + path, { method, headers: body ? { "content-type": "application/json" } : {}, body: body && JSON.stringify(body) });
+const inUse = () => drag || saving || document.querySelector("dialog[open]") || document.activeElement?.closest("#main select, #main input");
 
-async function load() {
-  if (LOCAL) {
-    const s = keep.get("bench-local", null) || { armies: seed.split(/^(?=# )/m).map(t => t.trim()).filter(Boolean).map(t => ({ id: slug(t.split("\n")[0].slice(2)), text: t })), done: {}, log: [] };
-    take(s.armies); done = s.done; local.log = s.log;
-    for (const l of s.log) if (l.at > Date.now() - 7 * DAY) week[l.a] = (week[l.a] || 0) + l.d;
-    status("Preview: saved in this browser only");
-  } else {
-    try {
-      const r = await call("/state");
-      if (!r.ok) throw 0;
-      const s = await r.json();
-      take(s.armies); done = s.done; week = s.week; canEdit = s.canEdit; keySet = s.keySet;
-      for (const [k, v] of Object.entries(pending)) { const [a, u] = k.split("|"); (done[a] ??= {})[u] = v }
-      if (!Object.keys(pending).length) status("");
-    } catch {
-      status("Can't reach the site. Trying again soon.", true);
-      setTimeout(load, 15000);
-      if (!loaded) $("#main").innerHTML = '<p class="soft">Your armies will show here once the connection is back.</p>';
-      return;
-    }
+let retry;
+async function load(all, anyway) {
+  const mark = writes;
+  let s;
+  try {
+    const r = await call("/state" + (version >= 0 && !all ? "?v=" + version : ""));
+    if (!r.ok) throw 0;
+    s = await r.json();
+  } catch {
+    status("Can't reach the site. Trying again soon.", true);
+    clearTimeout(retry); retry = setTimeout(load, 15000);
+    if (!loaded) $("#main").innerHTML = '<p class="soft">Your armies will show here once the connection is back.</p>';
+    return;
   }
-  if (!loaded) { loaded = true; shutDone() }
-  render(); flush();
+  // Something was saved here while the answer was on its way, so it's already old: ask again.
+  if (loaded && mark !== writes) { clearTimeout(retry); retry = setTimeout(load, 1500); return }
+  // Never redraw under a drag or an open form. Closing the form, or the next minute's check, picks it up.
+  if (loaded && !anyway && inUse()) return;
+  const first = !loaded, lockChanged = canEdit !== s.canEdit;
+  canEdit = s.canEdit; keySet = s.keySet; loaded = true;
+  if (!s.same) {
+    version = s.version; cfg = s.settings; done = s.done; timeRows = s.time.map(t => ({ ...t, day: t.day ? day(t.day) : null }));
+    history = s.history.map(h => ({ ...h, day: h.day ? day(h.day) : localDay(new Date(h.at)) }));
+    weeks = Object.fromEntries(s.weeks.map(w => [w.who + ":" + day(w.week), w.hours]));
+    take(s.armies);
+  }
+  if (canEdit) convertOld();
+  if (!queue.length) status("");
+  if (first) shutDone();
+  if (first || lockChanged || !s.same || shownDay !== today()) render();
+  if (first && canEdit && !me) askWho();
+  flush();
 }
-const local = { log: [], save() { keep.set("bench-local", { armies: armies.map(a => ({ id: a.id, text: a.text })), done, log: local.log.filter(l => l.at > Date.now() - 60 * DAY) }) } };
+/* Before the calendar, this device queued totals. Turn any it still holds into changes, once. */
+function convertOld() {
+  const old = keep.get("bench-pending", null);
+  if (!old) return;
+  const add = Object.entries(old).flatMap(([k, v]) => { const [army, unit] = k.split("|"), delta = v - (done[army]?.[unit] || 0); return delta ? [{ path: "/ticks", op: crypto.randomUUID(), army, unit, delta, who: null, day: iso(today()), earlier: army !== "grand-cathay" }] : [] });
+  editQueue(q => [...q, ...add]); keep.set("bench-pending", null);
+}
 
 let busy = false;
 async function flush() {
-  if (LOCAL || busy) return;
+  if (busy || !canEdit) return;
   busy = true;
+  let sent = 0;
   try {
-    let k;
-    while (k = Object.keys(pending)[0]) {
-      const [army, unit] = k.split("|"), v = pending[k];
+    let q;
+    while (q = queue[0]) {
       status("Saving…");
-      const r = await call("/progress", "POST", { army, unit, done: v });
+      const { path, ...body } = q, r = await call(path, "POST", body);
       if (r.status === 401) { canEdit = false; status("Unlock to save your last ticks", true); render(); break }
-      if (!r.ok) throw 0;
-      if (pending[k] === v) delete pending[k];
-      keep.set("bench-pending", pending);
-      status("Saved");
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok && !(r.status === 410 || r.status === 400)) throw 0;
+      if (path === "/ticks" && r.ok) (done[q.army] ??= {})[q.unit] = out.done;
+      if (path === "/time" && r.ok) timeRows.push(timeRow(q));
+      editQueue(list => list.filter(x => x.op !== q.op)); sent++; writes++;
+      if (!r.ok) toast(q.unit ? "One tick wasn't saved, because that unit isn't in the list any more." : "That didn't save.");
+      status(queue.length ? "Saving…" : "Saved");
     }
   } catch { status("Not saved yet. Will keep trying.", true); setTimeout(flush, 10000) }
   busy = false;
+  if (sent && !queue.length) load();
 }
+const enqueue = q => { editQueue(list => [...list, { op: crypto.randomUUID(), ...q }]); writes++; flush() };
 
-function tick(a, u, n, quiet) {
+function tick(a, u, n) {
+  if (!me) return askWho(() => tick(a, u, n));
   n = Math.max(0, Math.min(u.n, n));
-  const was = get(a, u), step = a.steps.find(s => s.units.includes(u)), before = isDone(a, step);
+  const was = get(a, u), step = a.steps.find(s => s.units.includes(u)), before = isDone(a, step), op = crypto.randomUUID();
   if (n === was) return;
-  (done[a.id] ??= {})[u.id] = n;
-  week[a.id] = (week[a.id] || 0) + n - was;
   fresh = n > was ? `${u.id}:${was}:${n}` : "";
-  if (LOCAL) { local.log.push({ at: Date.now(), a: a.id, d: n - was }); local.save() }
-  else { pending[a.id + "|" + u.id] = n; keep.set("bench-pending", pending); flush() }
+  enqueue({ path: "/ticks", op, army: a.id, unit: u.id, delta: n - was, who: me, day: iso(today()), ...(earlierMode && n > was ? { earlier: true } : {}) });
   render();
-  if (quiet) return;
-  const undo = () => tick(a, u, was, true);
-  if (!before && isDone(a, step)) {
-    const nx = a.steps.find(s => !isDone(a, s));
-    toast(nx ? `Step done. Next: ${nx.units[0].name}` : `${a.name} is fully built!`, undo);
-  } else if (Math.abs(n - was) > 1) toast(`${u.name}: ${n} of ${u.n}`, undo);
+  const undo = ["Undo", () => { enqueue({ path: "/ticks", army: a.id, unit: u.id, delta: was - n, undo: op, who: me }); render() }];
+  const old = n > was && !earlierMode ? [["Built earlier", () => markEarlier({ op }, true)]] : [];
+  if (!before && isDone(a, step)) { const nx = nextStep(armyOf(a.id)); toast(nx ? `Step done. Next: ${nx.units[0].name}` : built(a).n === a.n ? `${a.name} is fully built!` : "Step done.", ...old, undo) }
+  else toast(`${u.name}: ${n} of ${u.n}`, ...old, undo);
+}
+/* Keeps the tick but takes it out of the daily history. The tick has to reach the site first. */
+async function markEarlier(what, earlier) {
+  while (what.op && busy) await new Promise(r => setTimeout(r, 150));
+  if (queue.some(q => q.op === what.op)) { editQueue(list => list.map(x => x.op === what.op ? { ...x, earlier } : x)); toast("Marked as built earlier"); return render() }
+  const r = await post("/earlier", { ...what, earlier });
+  if (!r) return;
+  toast(earlier ? "Marked as built earlier" : "Back in the history", ["Undo", () => markEarlier({ rows: r.rows }, !earlier)]);
+  load(true);
 }
 let timer;
-function toast(text, undo) {
+function toast(text, ...buttons) {
   const t = $("#toast");
-  t.firstElementChild.textContent = text;
-  t.lastElementChild.onclick = () => { t.hidden = true; undo() };
-  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => t.hidden = true, 6000);
+  t.innerHTML = `<span>${esc(text)}</span>${buttons.map(([l], i) => `<button data-i="${i}">${l}</button>`).join("")}`;
+  t.onclick = e => { const b = e.target.closest("button"); if (b) { t.hidden = true; buttons[b.dataset.i][1]() } };
+  t.classList.toggle("plain", !buttons.length);
+  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => t.hidden = true, buttons.length ? 8000 : 5000);
+}
+/* Plan changes need a connection. They show at once and go back if the site refuses them. */
+async function post(path, body, method = "POST") {
+  let r; try { r = await call(path, method, body) } catch {}
+  const out = await r?.json().catch(() => ({}));
+  if (r?.ok) return out;
+  if (r?.status === 401) { canEdit = false; render() }
+  toast(!r ? "That didn't save, because you're offline. I put it back." : r.status === 401 ? "This device is locked. Unlock it first." : r.status === 409 ? `${out.error || "That changed on another device."} Showing the latest now.` : out.error || "That didn't save.");
+  return null;
+}
+let chain = Promise.resolve(), safe = null;
+function save(show, send) {
+  if (!saving) safe = { armies, cfg, weeks: { ...weeks }, bad: false };
+  show(); render(); writes++; saving++;
+  const base = safe;
+  return chain = chain.then(async () => {
+    const ok = base.bad ? null : await send().catch(() => null);
+    saving--; writes++;
+    if (!ok && !base.bad) { base.bad = true; ({ armies, cfg } = base); weeks = { ...base.weeks }; placing = null; $("#sheet").close(); render(); version = -1 }
+    if (!ok && !saving) load(true);
+    return ok;
+  });
 }
 
-/* Drawing */
+/* Undo: this device's own plan changes, newest first. Each one says what it expects to find, so it can't undo anyone else's. */
+const undos = () => keep.get("bench-undo", []).filter(u => u.me === me);
+const addUndo = u => keep.set("bench-undo", [...keep.get("bench-undo", []), { ...u, me }].slice(-30));
+async function undoLast() {
+  const list = keep.get("bench-undo", []), i = list.findLastIndex(u => u.me === me), u = list[i];
+  if (!u) return;
+  keep.set("bench-undo", list.filter((_, j) => j !== i));
+  const r = u.changes ? await changeSteps(null, u.changes, true) : u.detail ? await changeDetail(null, ...u.detail) : u.unit ? await changeUnit(null, ...u.unit) : u.credit ? await credit(null, ...u.credit) : u.week ? await setWeek(null, ...u.week) : await setConfig(null, ...u.config);
+  if (r) toast(r.skipped?.length ? `Undone, except ${many(r.skipped.length, "step")} changed since` : `Undone: ${u.label}`);
+  render();
+}
+function changeSteps(label, changes, skip) {
+  changes = changes.filter(c => c.was !== c.now);
+  if (!changes.length) return;
+  return save(() => { for (const c of changes) { const t = swapHeading(armyOf(c.army)?.text || "", c.key, c.was, c.now); if (t !== null) retext(c.army, t) } },
+    () => post("/steps", { changes, skip })).then(r => {
+    if (r && label) { addUndo({ label, changes: changes.map(c => ({ ...c, was: c.now, now: c.was })) }); toast(label, ["Undo", undoLast]); render() }
+    return r;
+  });
+}
+const newHeading = (a, s, c) => ({ army: a.id, key: s.key, was: s.line, now: heading(s, c) });
+function changeDetail(label, id, field, now, was) {
+  const a = armyOf(id), cur = a ? (new RegExp(`^\\s*${field}:\\s*(.*?)\\s*$`, "im").exec(a.text.split("\n").slice(0, a.top).join("\n"))?.[1] || "") : null;
+  if (cur === null || (was !== undefined && was !== cur)) { toast("That's changed since, so it was left alone."); return }
+  if (cur === now) return;
+  const old = a.text, text = setDetail(a, field, now);
+  return save(() => retext(id, text), () => post("/armies/" + id, { text, was: old }, "PUT")).then(r => { if (r && label) { addUndo({ label, detail: [id, field, cur, now] }); toast(label, ["Undo", undoLast]); render() } return r });
+}
+function changeUnit(label, id, unit, was, now) {
+  const old = armyOf(id)?.text, text = old === undefined ? null : swapUnit(old, unit, was, now);
+  if (text === null) { toast("That's changed since, so it was left alone."); return }
+  if (was === now) return;
+  return save(() => retext(id, text), () => post("/armies/" + id, { text, was: old }, "PUT")).then(r => { if (r && label) { addUndo({ label, unit: [id, unit, now, was] }); toast(label, ["Undo", undoLast]); render() } return r });
+}
+/* Who built models that are already logged. "what" is one line of a day, or the rows an undo puts back. */
+async function credit(label, what, to, was) {
+  const r = await post("/credit", { ...what, who: to });
+  if (!r) return load(true, true);
+  writes++;
+  if (label) { addUndo({ label, credit: [{ rows: r.rows }, was, to] }); toast(label, ["Undo", undoLast]) }
+  await load(true, true);
+  return r;
+}
+function setWeek(label, who, w, hours, was = weeks[who + ":" + w] ?? null) {
+  const k = who + ":" + w, put = h => { if (h === null) delete weeks[k]; else weeks[k] = h };
+  if (hours === was) return Promise.resolve(true);
+  return save(() => put(hours), () => post("/weeks", { who, week: iso(w), hours, was })).then(r => { if (r && label) { addUndo({ label, week: [who, w, was, hours] }); toast(label, ["Undo", undoLast]); render() } return r });
+}
+function setConfig(label, set, was) {
+  was ||= Object.fromEntries(Object.keys(set).map(k => [k, cfg[k]]));
+  if (Object.keys(set).every(k => set[k] === was[k])) return Promise.resolve(true);
+  return save(() => { cfg = { ...cfg, ...set } }, () => post("/settings", { set, was })).then(r => {
+    if (r && label) { addUndo({ label, config: [was, set] }); toast(label, ["Undo", undoLast]) }
+    if (r && ("name1" in set || "name2" in set)) { version = -1; load(true) }
+    return r;
+  });
+}
+
+/* Planning. Weeks are named by their Monday. A person's load is minutes per week. */
+const thisWeek = () => monday(today());
+const avail = (p, w) => (weeks[p + ":" + w] ?? cfg["hours" + p]) * 60;
+/* What's left in a step for each person, in minutes. A unit that belongs to both is split evenly. */
+function need(a, s) { const t = { 1: 0, 2: 0 }; for (const u of s.units) { const o = unitWho(a, s, u), m = left(a, [u]); for (const p of o) t[p] += m / o.length } return t }
+/* Unfinished steps with dates, in the order they come up */
+const planned = (list = armies) => list.flatMap(a => a.steps.flatMap((s, i) => s.date === null || isDone(a, s) ? [] : [{ a, s, i, from: from(s), to: to(s), own: owners(a, s), left: left(a, s.units), need: need(a, s) }]));
+const soonest = (x, y) => x.from - y.from || armies.indexOf(x.a) - armies.indexOf(y.a) || x.i - y.i;
+const free = (load, p, w) => Math.max(0, avail(p, w) - (load[p].get(w) || 0));
+const put = (load, p, w, m) => load[p].set(w, (load[p].get(w) || 0) + m);
+/* A step uses up each week's free hours in turn. Whatever doesn't fit lands on its last week, which then shows as over. */
+function lay(load, it) {
+  for (const p of it.own) {
+    let m = it.need[p];
+    for (let w = Math.max(it.from, thisWeek()); w <= it.to && m > 0; w += 7) { const x = w === it.to ? m : Math.min(m, free(load, p, w)); put(load, p, w, x); m -= x }
+  }
+}
+function loads(items = planned()) {
+  const load = { 1: new Map(), 2: new Map() };
+  for (const it of [...items].sort((x, y) => x.to - y.to || soonest(x, y))) if (it.to >= thisWeek()) lay(load, it);
+  return load;
+}
+/* The first place a step fits from week w. A step that fits in one normal week isn't split unless asked. */
+function place(load, { own, need }, w, split) {
+  const end = w + 7 * 520;
+  for (; w < end; w += 7) {
+    if (own.every(p => free(load, p, w) >= need[p] - 0.5)) return { from: w, to: w };
+    if (!split && own.every(p => need[p] <= cfg["hours" + p] * 60 + 0.5)) continue;
+    if (!own.some(p => free(load, p, w) >= 1)) continue;
+    let last = w;
+    for (const p of own) { let r = need[p], e = w; for (; r > 0.5 && e < end; e += 7) r -= free(load, p, e); if (r > 0.5) return null; last = Math.max(last, e - 7) }
+    return { from: w, to: last };
+  }
+  return null;
+}
+/* Fill: one army's unfinished steps, in list order, around everything else that's planned */
+function fill(a, start, keepDated, split) {
+  const mine = a.steps.map((s, i) => ({ a, s, i, own: owners(a, s), left: left(a, s.units), need: need(a, s) })).filter(x => !isDone(a, x.s) && !(keepDated && x.s.date !== null));
+  const moving = new Set(mine.map(x => x.s)), load = loads(planned().filter(x => !moving.has(x.s))), at = { 1: start, 2: start }, out = [];
+  for (const x of mine) {
+    const spot = place(load, x, Math.max(...x.own.map(p => at[p])), split);
+    if (!spot) return { stuck: x };
+    Object.assign(x, spot); lay(load, x); for (const p of x.own) at[p] = x.from;
+    out.push(x);
+  }
+  return { moves: out };
+}
+/* The fewest usual hours a week that would finish this fill by the target, found by trying them */
+function hoursNeeded(a, start, keepDated, split) {
+  const real = cfg, own = [...new Set(a.steps.filter(s => !isDone(a, s)).flatMap(s => owners(a, s)))];
+  try {
+    for (let h = 0.5; h <= 60; h += 0.5) {
+      cfg = { ...real, ...Object.fromEntries(own.map(p => ["hours" + p, h])) };
+      const r = fill(a, start, keepDated, split);
+      if (r.moves?.length && finishOf(a, withMoves(r.moves)) <= a.due) return { h, own };
+    }
+  } finally { cfg = real }
+  return null;
+}
+/* Push back: late work comes to this week, and later steps move only as far as they must */
+function pushBack(only) {
+  const now = thisWeek(), all = planned(), mine = all.filter(x => !only || x.a.id === only).sort(soonest), scope = new Set(mine.map(x => x.s));
+  const load = loads(all.filter(x => !scope.has(x.s))), touched = { 1: new Set(), 2: new Set() }, start = {}, ends = { 1: new Map(), 2: new Map() }, moves = [];
+  for (const it of mine) {
+    const late = it.to < now, was = Math.max(it.from, now);
+    let w = Math.max(was, start[it.a.id] || 0);
+    // An army that waited for the one before still waits, with the usual break after it.
+    for (const p of it.own) for (const [id, e] of ends[p]) if (id !== it.a.id && e.moved && it.from > e.was) w = Math.max(w, e.now + 7 + 7 * cfg.gap);
+    let next = { from: it.from, to: it.to };
+    const span = []; for (let x = was; x <= it.to; x += 7) span.push(x);
+    const same = !late && w === was && (!span.some(x => it.own.some(p => touched[p].has(x))) || it.own.every(p => span.reduce((t, x) => t + free(load, p, x), 0) >= it.need[p] - 0.5));
+    if (!same) {
+      const spot = place(load, it, w);
+      if (!spot) return { stuck: it };
+      next = { from: spot.from === now && it.from < now && !late ? it.from : spot.from, to: late ? spot.to : Math.max(spot.to, spot.from + it.to - was) };
+    }
+    const moved = next.from !== it.from || next.to !== it.to, x = { ...it, ...next };
+    lay(load, x); start[it.a.id] = Math.max(x.from, now);
+    if (moved) { moves.push(x); for (const p of it.own) for (let k = Math.max(x.from, now); k <= x.to; k += 7) touched[p].add(k) }
+    for (const p of it.own) { const e = ends[p].get(it.a.id) || { was: 0, now: 0, moved: false }; ends[p].set(it.a.id, { was: Math.max(e.was, it.to), now: Math.max(e.now, x.to), moved: e.moved || moved }) }
+  }
+  return { moves };
+}
+/* The plan as it would be with some steps moved */
+const withMoves = moves => { const m = new Map(moves.map(x => [x.s, x])); return [...planned().filter(x => !m.has(x.s)), ...moves] };
+const finishOf = (a, items = planned()) => { const mine = items.filter(x => x.a.id === a.id); return mine.length ? Math.max(...mine.map(x => x.to)) + 6 : null };
+const undated = a => a.steps.filter(s => s.date === null && !isDone(a, s)).length;
+function against(end, due) {
+  if (due === null || end === null) return "";
+  const d = end - due, w = Math.ceil(d / 7), e = Math.floor(-d / 7);
+  return d > 0 ? `<span class="late">${many(w, "week")} after the target</span>` : e ? `${many(e, "week")} before the target` : "on target";
+}
+/* Weeks where one person has two unfinished armies on the go */
+function clashes(items = planned()) {
+  const out = new Map();
+  for (const p of BOTH) {
+    const by = new Map();
+    for (const x of items) if (x.own.includes(p)) for (let w = Math.max(x.from, thisWeek()); w <= x.to; w += 7) by.set(w, (by.get(w) || new Set()).add(x.a));
+    for (const s of by.values()) if (s.size > 1) { const l = [...s].sort((x, y) => armies.indexOf(x) - armies.indexOf(y)); for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const k = [p, l[i].id, l[j].id].join("|"), c = out.get(k) || { p, a: l[i], b: l[j], weeks: 0 }; c.weeks++; out.set(k, c) } }
+  }
+  return [...out.values()];
+}
+/* Everything unbuilt at each person's usual hours, from this week */
+function backlog() {
+  const t = { 1: 0, 2: 0 };
+  for (const a of armies) for (const s of a.steps) { const m = need(a, s); for (const p of BOTH) t[p] += m[p] }
+  return BOTH.map(p => ({ p, left: t[p], end: !t[p] ? null : cfg["hours" + p] ? thisWeek() + 7 * (Math.ceil(t[p] / 60 / cfg["hours" + p] - 1e-9) - 1) + 6 : Infinity }));
+}
+/* Real minutes per model, from finished steps with time logged. A mixed step's time is shared out by estimate. */
+function timings() {
+  const out = {};
+  for (const a of armies) for (const s of a.steps) {
+    const t = sum(spent(a, s));
+    if (!t || !isDone(a, s)) continue;
+    const e = s.units.reduce((x, u) => x + u.n * each(u), 0);
+    for (const u of s.units) { const k = u.kind === "foot" ? u.n === 1 ? "hero" : "foot" : u.kind, o = out[k] ||= { n: 0, m: 0 }; o.n += u.n; o.m += t * u.n * each(u) / e }
+  }
+  return out;
+}
+
+/* Army view */
 function pace(a, b) {
-  const left = a.n - b.n, now = today(), out = [];
-  if (!left) return "Every model is built.";
-  const late = a.steps.reduce((t, s) => s.date && now - s.date >= 7 * DAY ? t + s.units.reduce((x, u) => x + u.n - get(a, u), 0) : t, 0);
-  if (late) out.push(`<span class="late">${many(late, "model")} behind plan.</span>`);
-  if (a.due && a.due >= now) {
-    const later = a.start && a.start > now, from = later ? a.start : now;
-    const per = Math.ceil(left / Math.max(1, Math.ceil((a.due - from + DAY / 2) / (7 * DAY))));
-    out.push(later ? `Planned for ${short(a.start)} to ${short(a.due)}, at ${many(per, "model")} a week.` : `${many(per, "model")} a week gets you there by ${short(a.due)}.`);
-  } else if (a.due) out.push(`The target was ${short(a.due)}.`);
-  if (week[a.id] > 0) out.push(`You built ${num(week[a.id])} in the last 7 days.`);
+  const now = today(), out = [], items = planned([a]);
+  if (a.n === b.n) return "Every model is built.";
+  const mins = leftAll(a), late = items.filter(x => x.to < thisWeek()).reduce((t, x) => t + x.s.units.reduce((y, u) => y + u.n - get(a, u), 0), 0);
+  if (late) out.push(`<span class="late">${many(late, "model")} late.</span>`);
+  if (a.due !== null && a.due >= now) {
+    const later = a.start !== null && a.start > now, n = Math.max(1, Math.ceil((a.due - (later ? a.start : now) + 0.5) / 7)), per = `${many(Math.ceil((a.n - b.n) / n), "model")} (${est(mins / n)}) a week`;
+    out.push(later ? `From ${short(a.start)}, ${per} gets it done by ${short(a.due)}.` : `${per} gets it done by ${short(a.due)}.`);
+  } else if (a.due !== null) out.push(`The target was ${short(a.due)}.`);
+  const end = finishOf(a, items), none = undated(a);
+  if (end !== null) out.push(`The plan finishes ${short(end)}${a.due !== null ? `, ${against(end, a.due)}` : ""}${none ? `, with ${many(none, "step")} still to date` : ""}.`);
+  const week = builds().reduce((t, h) => h.army === a.id && h.day > now - 7 && h.day <= now ? t + h.n : t, 0);
+  if (week > 0) out.push(`${num(week)} built in the last 7 days.`);
   return out.join(" ");
 }
-function unitHTML(a, u) {
+/* The one control for whose something is. The menu covers the badge, so a phone opens its own picker. */
+const whoOptions = (v, none) => `${none ? `<option value="" ${v ? "" : "selected"}>${esc(none)}</option>` : ""}${BOTH.map(p => `<option value="${p}" ${v === String(p) ? "selected" : ""}>${esc(nameOf(p))}</option>`).join("")}<option value="both" ${v === "both" ? "selected" : ""}>Both of us</option>`;
+const names = own => own.length > 1 ? "Both" : nameOf(own[0]);
+const picker = (own, of, attrs, options, text = "") => `<label class="by" title="Change who builds ${esc(of)}">${badges(own)}${text ? `<span>${esc(text)}</span>` : ""}<select ${attrs} aria-label="Builder of ${esc(of)}">${options}</select></label>`;
+const stepPicker = (a, s) => picker(owners(a, s), stepName(s), `data-by-step="${s.key}"`, whoOptions(byValue(s.who), `Same as the army (${names(a.who || BOTH)})`), owners(a, s).length > 1 && s.units.some(u => unitWho(a, s, u).length < 2) ? "Mixed" : names(owners(a, s)));
+const unitPicker = (a, s, u) => picker(unitWho(a, s, u), u.name, `data-by-unit="${u.id}"`, whoOptions(byValue(u.who), `Same as the step (${names(stepWho(a, s))})`));
+/* Before the two names exist there's nobody to choose, so ask for them first, then carry on */
+function chooseBy(id, d, v) {
+  const a = armyOf(id);
+  if (!cfg.name1 || !cfg.name2) { const again = { ...d }; render(); return askWho(() => chooseBy(id, again, v)) }
+  if (d.byArmy !== undefined) return changeDetail(`${a.name}: ${v === "both" ? "both of you" : nameOf(+v)}`, id, "builder", v === "both" ? "" : nameOf(+v));
+  const s = a.steps.find(s => d.byStep !== undefined ? s.key === d.byStep : s.units.some(u => u.id === d.byUnit)), u = s?.units.find(u => u.id === d.byUnit);
+  if (!s) return;
+  const say = (n, up) => `${n}: ${v === "both" ? "both of you" : v ? nameOf(+v) : "same as the " + up}`;
+  return u ? changeUnit(say(u.name, "step"), id, u.id, u.by, byName(v)) : changeSteps(say(stepName(s), "army"), [newHeading(a, s, { by: byName(v) })]);
+}
+function unitHTML(a, u, s) {
   const d = get(a, u), off = canEdit ? "" : "disabled", [fu, f0, f1] = fresh.split(":");
   const figs = Array.from({ length: u.n }, (_, i) => `<button class="m${u.kind === "foot" ? "" : " wide"}${i < d ? " on" : ""}${fu === u.id && i >= +f0 && i < +f1 ? " new" : ""}" data-u="${u.id}" data-i="${i}" tabindex="-1" ${off} aria-label="Model ${i + 1} of ${u.n}, ${i < d ? "built" : "not built"}"><svg aria-hidden="true"><use href="#${u.kind}"/></svg></button>`).join("");
   return `<div class="unit"><div class="who"><h3>${esc(u.name)}</h3>
-    <div class="step">${canEdit ? `<button data-u="${u.id}" data-by="-1" aria-label="One fewer ${esc(u.name)}" ${d ? "" : "disabled"}>−</button>` : ""}<output>${d}/${u.n}</output>${canEdit ? `<button data-u="${u.id}" data-by="1" aria-label="One more ${esc(u.name)} built" ${d < u.n ? "" : "disabled"}>+</button>` : ""}</div>
-    <p>${[u.pts ? `${num(u.pts)} pts` : "", esc(u.note)].filter(Boolean).join(" · ")}</p></div>
+    <div class="step">${canEdit ? `${s.units.length > 1 || u.by ? unitPicker(a, s, u) : ""}<button data-u="${u.id}" data-by="-1" aria-label="One fewer ${esc(u.name)}" ${d ? "" : "disabled"}>−</button>` : ""}<output>${d}/${u.n}</output>${canEdit ? `<button data-u="${u.id}" data-by="1" aria-label="One more ${esc(u.name)} built" ${d < u.n ? "" : "disabled"}>+</button>` : ""}</div>
+    <p>${[!canEdit && u.who ? `${badges(u.who)} ${esc(names(u.who))}` : "", u.pts ? `${num(u.pts)} pts` : "", d < u.n ? `${est(left(a, [u]))} left` : "", esc(u.note)].filter(Boolean).join(" · ")}</p></div>
     <div class="sprue${d === u.n ? " full" : ""}">${figs}</div></div>`;
 }
+const timing = () => keep.get("bench-timer", null);
 function stepHTML(a, s, i, next) {
-  const b = built(a, s.units), title = esc(s.title || (s.date ? "" : "Units")), when = s.date ? `Week of ${short(s.date)}` : "";
+  const b = built(a, s.units), title = esc(s.title || (s.date !== null ? "" : "Units")), when = whenText(s), over = isDone(a, s), t = sum(spent(a, s)), run = timing();
   const name = title && when ? `${title} <span>${when}</span>` : title || when;
-  if (shut.has(i) && isDone(a, s)) return `<section class="shut"><h2><button data-open="${i}" aria-expanded="false">${name || "Step"}: ${s.units.map(u => esc(u.name)).join(", ")}<span>${many(b.n, "model")} built</span></button></h2></section>`;
-  return `<section class="${next ? "next" : ""}"><h2>${next ? "<em>Build next</em>" : ""}${name}${isDone(a, s) ? "<em>Done</em>" : ""}</h2>${s.units.map(u => unitHTML(a, u)).join("")}</section>`;
+  if (shut.has(i) && over) return `<section class="shut"><h2><button data-open="${i}" aria-expanded="false">${name || "Step"}: ${s.units.map(u => esc(u.name)).join(", ")}<span>${many(b.n, "model")} built</span></button></h2></section>`;
+  const facts = [over ? "" : `${est(left(a, s.units))} left`, t ? `${exact(t)} spent` : ""].filter(Boolean).join(" · ");
+  const id = `data-army="${a.id}" data-key="${s.key}"`;
+  return `<section id="s-${s.key}" class="${next ? "next" : ""}"><h2>${next ? "<em>Build next</em>" : ""}${name}${over ? "<em>Done</em>" : ""}<span class="facts">${canEdit ? "" : badges(owners(a, s))}${facts}</span></h2>
+    ${canEdit ? `<div class="acts">${stepPicker(a, s)}<button data-act="step" ${id}>${s.date === null && !over ? "Plan it" : "Plan and time"}</button>${over ? "" : run?.army === a.id && run.key === s.key ? `<button data-act="stop">Stop timer</button>` : `<button data-act="time" ${id}>Start timer</button>`}</div>` : ""}${s.units.map(u => unitHTML(a, u, s)).join("")}</section>`;
 }
+const armyPicker = a => `<div class="lb"><span>Builder</span>${picker(a.who || BOTH, a.name, `data-by-army="${a.id}"`, whoOptions(byValue(a.who || BOTH)), names(a.who || BOTH))}</div>`;
+function armyHTML(a) {
+  const sub = [a.game, a.note].filter(Boolean).map(esc).join(" · "), edit = canEdit ? `<button id="editBtn">Edit list</button>` : "";
+  if (!a.n) return `<div class="top"><h1>${esc(a.name)}</h1></div>${sub ? `<p class="soft" style="margin-top:6px">${sub}</p>` : ""}<div class="none"><p>${a.pts ? `About ${num(a.pts)} points in the pile, with no list yet.` : "In the pile, with no list yet."} Send Claude the list, then paste the bench version here to turn it into sprues.</p>${canEdit ? '<button id="editBtn" class="go">Paste a list</button>' : ""}</div>${canEdit ? `<div class="set">${armyPicker(a)}</div>` : ""}`;
+  const b = built(a), nx = nextStep(a), t = spent(a), own = a.who || BOTH, others = me && !nx && b.n < a.n;
+  const facts = canEdit ? `<div class="set">${armyPicker(a)}
+      <label>Target <input type="date" data-detail="due" value="${a.due === null ? "" : iso(a.due)}"></label>
+      <button data-act="times" data-army="${a.id}">${t.length ? `${exact(sum(t))} spent` : "Add time spent"}</button>
+      <label class="tick"><input type="checkbox" id="earlier" ${earlierMode ? "checked" : ""}> Ticks are for models I built earlier</label></div>`
+    : `<p class="pace">${badges(own)} ${esc(own.map(nameOf).join(" and "))}${t.length ? ` · ${exact(sum(t))} spent` : ""}</p>`;
+  return `<div class="top"><div><h1>${esc(a.name)}</h1>${sub ? `<p class="soft" style="margin-top:6px">${sub}</p>` : ""}</div>${edit}</div>
+    <div class="sum"><span><b>${num(b.n)}</b> of ${many(a.n, "model")}</span>${a.pts ? `<span><b>${num(b.pts)}</b> of ${num(a.pts)} points</span>` : ""}${b.n < a.n ? `<span><b>${est(leftAll(a))}</b> left</span>` : ""}</div>
+    <div class="bar"><i style="width:${100 * b.n / a.n}%"></i></div><p class="pace">${pace(a, b)}${others ? ` The steps left belong to ${esc(nameOf(3 - me))}.` : ""}</p>${facts}
+    ${a.steps.map((s, i) => stepHTML(a, s, i, s === nx)).join("")}`;
+}
+/* Finds the same control again after a redraw, by its data attributes */
+const same = f => f?.id && !f.closest("#sheet") ? "#" + CSS.escape(f.id) : f && Object.keys(f.dataset).length ? f.tagName.toLowerCase() + [...f.attributes].filter(x => x.name.startsWith("data-")).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("") : "";
 function render() {
-  const a = current(), f = document.activeElement, key = f?.dataset?.by ? `[data-u="${f.dataset.u}"][data-by="${f.dataset.by}"]` : f?.dataset?.a ? `[data-a="${f.dataset.a}"]` : f?.dataset?.i ? `[data-u="${f.dataset.u}"][data-i="${f.dataset.i}"]` : "";
-  $("#add").hidden = !canEdit; $("#unlock").hidden = canEdit;
-  if (!a) { $("#nav").innerHTML = ""; $("#main").innerHTML = '<h1>No armies yet</h1><p class="soft" style="margin-top:10px">Add one from any army list.</p>'; return }
-  const link = x => { const b = built(x), pc = x.n ? Math.floor(100 * b.n / x.n) : 0;
-    return `<button data-a="${x.id}" ${x === a ? 'aria-current="true"' : ""}><b>${esc(x.name)}</b><small>${x.n ? pc + "%" : x.pts ? num(x.pts) : ""}</small>${x.n ? `<span class="bar"><i style="width:${100 * b.n / x.n}%"></i></span>` : ""}</button>` };
-  const ready = armies.filter(x => x.n), wait = armies.filter(x => !x.n), at = $("#nav").scrollLeft;
-  const groups = byGame(ready), total = g => {
-    const name = gameOf(g[0]), t = g.reduce((t, x) => { const b = built(x); t.n += b.n; t.of += x.n; t.pts += b.pts; t.all += x.pts; return t }, { n: 0, of: 0, pts: 0, all: 0 });
-    return !name && groups.length === 1 ? "" : `<p class="soft game"><b>${esc(name || "No game set")}</b>${t.all ? `<span>${num(t.pts)} of ${num(t.all)} points</span>` : ""}<span>${num(t.n)} of ${many(t.of, "model")}</span></p>` };
-  $("#nav").innerHTML = groups.map(g => total(g) + g.map(link).join("")).join("") + (wait.length ? `<p class="soft">Waiting for a list</p>` + wait.map(link).join("") : "");
-  $("#nav").scrollLeft = at;
-  const edit = canEdit ? `<button id="editBtn">Edit list</button>` : "";
-  const sub = [a.game, a.note].filter(Boolean).map(esc).join(" · ");
-  if (!a.n) $("#main").innerHTML = `<div class="top"><h1>${esc(a.name)}</h1></div>${sub ? `<p class="soft" style="margin-top:6px">${sub}</p>` : ""}<div class="none"><p>${a.pts ? `About ${num(a.pts)} points in the pile, with no list yet.` : "In the pile, with no list yet."} Send Claude the list, then paste the bench version here to turn it into sprues.</p>${canEdit ? '<button id="editBtn" class="go">Paste a list</button>' : ""}</div>`;
+  if (!loaded) return;
+  shownDay = today();
+  const a = current(), f = document.activeElement, key = f?.closest?.("dialog") ? "" : same(f), cal = tab === "calendar";
+  $("#add").hidden = !canEdit || cal; $("#setBtn").hidden = !canEdit; $("#unlock").hidden = canEdit; $("#tabs").hidden = false;
+  for (const b of $("#tabs").children) b.setAttribute("aria-pressed", b.dataset.tab === tab);
+  $("#armies").hidden = cal; $("#cal").hidden = !cal;
+  clock();
+  if (cal) renderCal();
+  else if (!a) { $("#nav").innerHTML = ""; $("#main").innerHTML = '<h1>No armies yet</h1><p class="soft" style="margin-top:10px">Add one from any army list.</p>' }
   else {
-    const b = built(a), nx = a.steps.findIndex(s => !isDone(a, s));
-    $("#main").innerHTML = `<div class="top"><div><h1>${esc(a.name)}</h1>${sub ? `<p class="soft" style="margin-top:6px">${sub}</p>` : ""}</div>${edit}</div>
-      <div class="sum"><span><b>${num(b.n)}</b> of ${many(a.n, "model")}</span>${a.pts ? `<span><b>${num(b.pts)}</b> of ${num(a.pts)} points</span>` : ""}</div>
-      <div class="bar"><i style="width:${100 * b.n / a.n}%"></i></div><p class="pace">${pace(a, b)}</p>
-      ${a.steps.map((s, i) => stepHTML(a, s, i, i === nx)).join("")}`;
+    const link = x => { const b = built(x), pc = x.n ? Math.floor(100 * b.n / x.n) : 0;
+      return `<button data-a="${x.id}" ${x === a ? 'aria-current="true"' : ""}><b>${esc(x.name)}</b><small>${x.who ? badges(x.who) + " " : ""}${x.n ? pc + "%" : x.pts ? num(x.pts) : ""}</small>${x.n ? `<span class="bar"><i style="width:${100 * b.n / x.n}%"></i></span>` : ""}</button>` };
+    const ready = armies.filter(x => x.n), wait = armies.filter(x => !x.n), at = $("#nav").scrollLeft;
+    const groups = byGame(ready), total = g => {
+      const name = gameOf(g[0]), t = g.reduce((t, x) => { const b = built(x); t.n += b.n; t.of += x.n; t.pts += b.pts; t.all += x.pts; return t }, { n: 0, of: 0, pts: 0, all: 0 });
+      return !name && groups.length === 1 ? "" : `<p class="soft game"><b>${esc(name || "No game set")}</b>${t.all ? `<span>${num(t.pts)} of ${num(t.all)} points</span>` : ""}<span>${num(t.n)} of ${many(t.of, "model")}</span></p>` };
+    $("#nav").innerHTML = groups.map(g => total(g) + g.map(link).join("")).join("") + (wait.length ? `<p class="soft">Waiting for a list</p>` + wait.map(link).join("") : "");
+    $("#nav").scrollLeft = at;
+    $("#main").innerHTML = armyHTML(a);
   }
   fresh = "";
-  if (key) document.querySelector(key)?.focus({ preventScroll: true });
+  if (key && document.activeElement !== f) document.querySelector(key)?.focus({ preventScroll: true });
+}
+/* The running timer. It lives on this device; stopping it saves the time to the site. */
+function clock() {
+  const t = timing(), el = $("#timing"), [a, s] = t ? find(t.army, t.key) : [];
+  el.hidden = !t || !canEdit;
+  if (el.hidden) return;
+  const m = Math.floor((Date.now() - t.start) / 6e4), text = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  el.innerHTML = `<span>Timing <b>${esc(s ? stepName(s) : "a step")}</b>${a ? ` <span class="soft">${esc(a.name)}</span>` : ""}</span><output>${text}</output><button data-act="stop">Stop</button>`;
 }
 
-/* Taps */
+/* Calendar */
+let view = keep.get("bench-view", "month"), who = 0, at = null, placing = null, open = new Set(), sideAll = false;
+const mineOnly = own => !who || own.includes(who);
+const people = () => who ? [who] : BOTH;
+const monthOf = n => { const [y, m] = ymd(n); return dn(y, m, 1) };
+const monthBy = k => { const [y, m] = ymd(at); return view === "year" ? dn(y + k, m, 1) : dn(y, m + k, 1) };
+const stepId = x => `data-army="${x.a.id}" data-key="${x.s.key}"`;
+
+/* One bar: whose it is, army, step, and models built. The green line along the bottom is how much is done. */
+function taskHTML(x, w) {
+  const b = built(x.a, x.s.units), done = b.n === b.of, late = !done && x.to < thisWeek(), l = left(x.a, x.s.units);
+  const text = `${x.a.name}: ${stepName(x.s)}. ${b.n} of ${many(b.of, "model")} built${done ? "" : `, ${est(l)} left`}. ${whenText(x.s)}. ${x.own.map(nameOf).join(" and ")}${late ? ". Late" : ""}`;
+  return `<button class="task p${x.own.length > 1 ? "both" : x.own[0]}${done ? " done" : ""}${late ? " late" : ""}${w > x.from ? " cl" : ""}${w < x.to ? " cr" : ""}" data-act="step" data-drag ${stepId(x)} data-in="${w}" title="${esc(text)}" aria-label="${esc(text)}">
+    ${badges(x.own)}<span class="tn"><span class="tl">${w > x.from ? '<span class="soft">cont.</span> ' : ""}<b>${esc(x.a.name)}</b></span> ${esc(stepName(x.s))}</span><span class="tm">${late ? "<em>Late</em> " : done ? "✓ " : ""}${b.n}/${b.of}</span><i class="fillbar" style="width:${100 * b.n / b.of}%"></i>${canEdit && w === x.to && !done ? `<span class="grip" data-grip title="Drag to stretch over more weeks"></span>` : ""}</button>`;
+}
+function capHTML(p, w, load) {
+  const m = load[p].get(w) || 0, max = avail(p, w), over = m - max > 0.5, own = weeks[p + ":" + w] !== undefined;
+  return `<span class="cap${over ? " over" : ""}">${badge(p)}<span class="meter p${p}" aria-hidden="true"><i style="width:${max ? Math.min(100, 100 * m / max) : m ? 100 : 0}%"></i></span><span><b>${m ? est(m) : "0h"}</b> of ${hrs(max) === "0m" ? "0h" : hrs(max)}${own ? "*" : ""}</span>${over ? `<em>over by ${est(m - max)}</em>` : ""}</span>`;
+}
+function dayData() {
+  const by = new Map();
+  for (const h of builds()) { const d = by.get(h.day) || { 1: 0, 2: 0, 0: 0, t: 0 }; d[h.who || 0] += h.n; by.set(h.day, d) }
+  for (const t of allTime()) if (t.day !== null && mineOnly([t.who])) { const d = by.get(t.day) || { 1: 0, 2: 0, 0: 0, t: 0 }; d.t += t.minutes; by.set(t.day, d) }
+  return by;
+}
+function monthHTML() {
+  const [y, m] = ymd(at), next = dn(y, m + 1, 1), now = thisWeek(), load = loads(), days = dayData(), rows = [];
+  const all = armies.flatMap(a => a.steps.flatMap((s, i) => s.date === null ? [] : [{ a, s, i, from: from(s), to: to(s), own: owners(a, s) }])).filter(x => mineOnly(x.own)).sort(soonest);
+  for (let w = monday(at); w < next; w += 7) {
+    const here = all.filter(x => x.from <= w && w <= x.to), over = w >= now && people().some(p => (load[p].get(w) || 0) - avail(p, w) > 0.5);
+    const cells = Array.from({ length: 7 }, (_, i) => { const d = w + i, x = days.get(d), n = x ? (who ? [who] : [1, 2, 0]).filter(p => x[p] > 0) : [], out = ymd(d)[1] !== m;
+      const text = x ? n.map(p => `${p ? nameOf(p) : "No name"} built ${x[p]}`).concat(x.t ? `${exact(x.t)} spent` : []).join(", ") : "";
+      return `<${text ? `button data-act="day" data-day="${d}" aria-label="${short(d)}: ${esc(text)}"` : "div"} class="d${out ? " out" : ""}${d === today() ? " today" : ""}"><span class="dn">${ymd(d)[2]}${ymd(d)[2] === 1 ? ` ${fmt(d, { month: "short" })}` : ""}</span>${n.map(p => `<span class="cnt${p ? "" : " anon"}">${p ? `<i class="pb p${p}">${esc(initial(p))}</i>` : n.length > 1 ? '<i class="pb p0"></i>' : ""}${x[p]}</span>`).join("")}${x?.t ? `<span class="dt">${exact(x.t)}</span>` : ""}</${text ? "button" : "div"}>` }).join("");
+    const past = w < now, quiet = past && !here.length && !placing && !Array.from({ length: 7 }, (_, i) => days.has(w + i)).some(Boolean), sumDays = (k) => { let t = 0; for (let d = w; d < w + 7; d++) t += days.get(d)?.[k] || 0; return t };
+    const caps = past ? `<span class="soft">${[...people().filter(p => sumDays(p)).map(p => `${esc(nameOf(p))} built ${sumDays(p)}`), ...(sumDays("t") ? [`${exact(sumDays("t"))} spent`] : [])].join(" · ") || "Nothing logged"}</span>` : people().map(p => capHTML(p, w, load)).join("");
+    rows.push(`<section class="wk${w === now ? " now" : ""}${past ? " past" : ""}${quiet ? " quiet" : ""}${over ? " over" : ""}" data-w="${w}">
+      <button class="wh" data-act="week" data-week="${w}" ${canEdit ? "" : "disabled"}><span class="wn"><b>${weekName(w, false)}</b>${w === now ? "<em>This week</em>" : ""}${placing ? '<span class="here">Put it here</span>' : ""}</span><span class="caps">${caps}</span></button>
+      ${quiet ? "" : `<div class="days">${cells}</div>`}${here.length ? `<div class="tasks">${here.map(x => taskHTML(x, w)).join("")}</div>` : ""}
+      ${placing ? `<button class="put" data-act="put" data-week="${w}" aria-label="Put it in ${weekName(w)}"></button>` : ""}</section>`);
+  }
+  return `<div class="dow" aria-hidden="true">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<span>${d}</span>`).join("")}</div>${rows.join("")}`;
+}
+/* Steps in back-to-back weeks make one stretch of bar, until the builder changes or a gap opens */
+function joined(r) {
+  const out = [];
+  for (const x of r.st) {
+    const c = isDone(r.a, x.s) ? "done" : x.own.length > 1 ? "both" : x.own[0], l = out.at(-1);
+    if (l && l.c === c && x.from <= l.to + 7) { l.to = Math.max(l.to, x.to); l.names.push(stepName(x.s)) } else out.push({ c, from: x.from, to: x.to, names: [stepName(x.s)] });
+  }
+  return out;
+}
+function yearHTML() {
+  const [y] = ymd(at), a0 = dn(y, 1, 1), a1 = dn(y + 1, 1, 1), len = a1 - a0, pc = n => 100 * Math.max(0, Math.min(1, (n - a0) / len));
+  const months = Array.from({ length: 12 }, (_, i) => dn(y, i + 1, 1)), bad = clashes().filter(c => !who || c.p === who);
+  const rows = armies.map(a => {
+    const st = a.steps.filter(s => s.date !== null && mineOnly(owners(a, s))).map(s => ({ a, s, from: from(s), to: to(s), own: owners(a, s) })).sort((p, q) => p.from - q.from);
+    return { a, st, one: st.length ? Math.min(...st.map(x => x.from)) : null, two: st.length ? Math.max(...st.map(x => x.to)) + 7 : null };
+  }).filter(r => (r.st.length && r.one < a1 && r.two > a0) || (r.a.due !== null && r.a.due >= a0 && r.a.due < a1 && built(r.a).n < r.a.n && (r.st.length || mineOnly(r.a.who || BOTH))));
+  rows.sort((p, q) => (p.one ?? p.a.due) - (q.one ?? q.a.due));
+  const hidden = armies.filter(a => a.n && built(a).n < a.n && !a.steps.some(s => s.date !== null)).length;
+  return `<div class="year"><div class="ms" style="grid-template-columns:${months.map((m, i) => `minmax(0,${(months[i + 1] ?? a1) - m}fr)`).join(" ")}">${months.map(m => `<button data-act="month" data-at="${m}" aria-label="Open ${fmt(m, { month: "long", year: "numeric" })}" ${m === monthOf(today()) ? 'class="cur"' : ""}><span class="wide">${fmt(m, { month: "short" })}</span><span class="slim">${fmt(m, { month: "narrow" })}</span></button>`).join("")}</div>
+    ${rows.map(r => { const end = finishOf(r.a), none = undated(r.a), full = built(r.a).n === r.a.n, own = [...new Set(r.a.steps.flatMap(s => owners(r.a, s)))].sort(), mine = bad.filter(c => c.a === r.a || c.b === r.a);
+      const say = [full ? "Built" : end !== null ? `Plan ends ${short(end)}` : "No dates yet", r.a.due !== null ? `target ${short(r.a.due)}` : "", !full && end !== null && r.a.due !== null ? against(end, r.a.due) : "", !full && none ? `${many(none, "step")} to date` : ""].filter(Boolean).join(" · ");
+      return `<div class="yr"><div class="yl"><button data-act="army" data-army="${r.a.id}">${badges(own)}<b>${esc(r.a.name)}</b></button><span class="soft">${say}</span></div>
+      <div class="track">${months.slice(1).map(m => `<i class="ln" style="left:${pc(m)}%"></i>`).join("")}${r.st.length ? `<i class="span" style="left:${pc(r.one)}%;width:${pc(r.two) - pc(r.one)}%"></i>` : ""}
+      ${joined(r).filter(x => x.from < a1 && x.to + 7 > a0).map(x => `<i class="sg p${x.c}" style="left:${pc(x.from)}%;width:${pc(x.to + 7) - pc(x.from)}%" title="${esc(`${r.a.name}: ${x.names.join(", ")}. ${short(x.from)} to ${short(x.to + 6)}`)}"></i>`).join("")}
+      ${today() >= a0 && today() < a1 ? `<i class="tod" style="left:${pc(today())}%" title="Today"></i>` : ""}${r.a.due !== null && r.a.due >= a0 && r.a.due < a1 ? `<i class="due${end !== null && end > r.a.due ? " miss" : ""}" style="left:${pc(r.a.due + 1)}%" title="Target ${short(r.a.due)}"></i>` : ""}</div>
+      ${mine.map(c => `<p class="late small">${esc(nameOf(c.p))} has this and ${esc((c.a === r.a ? c.b : c.a).name)} planned together for ${many(c.weeks, "week")}</p>`).join("")}</div>` }).join("") || `<p class="soft empty">Nothing is planned for ${y} yet. Plan some steps in the month view and each army gets a bar here.</p>`}
+    <p class="soft small key"><span><i class="k p1"></i>${esc(nameOf(1))}</span><span><i class="k p2"></i>${esc(nameOf(2))}</span><span><i class="k pboth"></i>Both</span><span><i class="k pdone"></i>Built</span><span><i class="k kd"></i>Target</span></p>
+    ${hidden ? `<p class="soft small">${many(hidden, "unfinished army").replace("armys", "armies")} with no dates yet.</p>` : ""}</div>`;
+}
+function sideHTML() {
+  const list = armies.map(a => ({ a, st: a.steps.map((s, i) => ({ a, s, i, own: owners(a, s) })).filter(x => x.s.date === null && !isDone(a, x.s) && mineOnly(x.own)) })).filter(x => x.st.length);
+  const ends = armies.filter(a => a.n && built(a).n < a.n && (finishOf(a) !== null || a.due !== null) && (!who || a.steps.some(s => !isDone(a, s) && owners(a, s).includes(who))));
+  const bl = backlog().filter(b => !who || b.p === who), time = allTime(), old = armies.reduce((t, a) => t + a.steps.reduce((x, s) => x + s.units.reduce((y, u) => y + get(a, u) * each(u), 0), 0), 0), since = people().map(p => [p, sum(time.filter(t => t.who === p))]);
+  const wk = p => sum(time.filter(t => t.who === p && t.day !== null && t.day >= thisWeek()));
+  return `<section class="box" id="pile" data-off><h2>No dates yet</h2>${list.length ? `<p class="soft small">${canEdit ? `Tap a step, then a week.<span class="mouse"> Or drag it.</span>` : "Steps that aren't planned yet."}</p>` : `<p class="soft">Every unfinished step has a week.</p>`}
+    ${list.map(({ a, st }, i) => `<details data-pile="${a.id}" ${open.has(a.id) || (!open.size && !i) ? "open" : ""}><summary><b>${esc(a.name)}</b><span class="soft">${est(st.reduce((t, x) => t + left(a, x.s.units), 0))}</span></summary>
+      ${st.map(x => `<button class="un" data-act="${canEdit ? "pick" : "step"}" data-drag ${stepId(x)} ${placing?.key === x.s.key && placing.army === a.id ? 'aria-pressed="true"' : ""}>${badges(x.own)}<span>${esc(stepName(x.s))}</span><span class="soft">${est(left(a, x.s.units))}</span></button>`).join("")}
+      ${canEdit ? `<button class="link" data-act="fill" data-army="${a.id}">Fill these in…</button>` : ""}</details>`).join("")}</section>
+  <section class="box"><h2>Finish dates</h2>${ends.map(a => { const e = finishOf(a), n = undated(a); return `<p class="fin"><button class="link" data-act="army" data-army="${a.id}">${esc(a.name)}</button><span class="soft">${e === null ? "no dates yet" : `plan ends ${short(e)}`}${a.due !== null ? `, target ${short(a.due)}${e === null ? "" : ` · ${against(e, a.due)}`}` : ""}${e !== null && n ? ` · ${many(n, "step")} to date` : ""}</span></p>` }).join("") || `<p class="soft">Nothing is planned yet.</p>`}
+    <p class="fin"><b>Everything unbuilt</b><span class="soft">${bl.map(b => `${esc(nameOf(b.p))}: ${b.left ? `${est(b.left)}, ${b.end === Infinity ? "never at 0h a week" : `done ${fmt(b.end, { month: "short", year: "numeric" })} at ${cfg["hours" + b.p]}h a week`}` : "nothing left"}`).join("<br>")}</span></p></section>
+  <section class="box"><h2>Time spent</h2>${since.map(([p, m]) => `<p class="fin"><span>${badge(p)} ${esc(nameOf(p))}</span><span class="soft">${m ? `${exact(m)} logged, ${wk(p) ? exact(wk(p)) : "0h"} this week` : "nothing logged yet"}</span></p>`).join("")}
+    <p class="soft small">Everything built so far is ${est(old)} at your estimated minutes.</p></section>`;
+}
+function renderCal() {
+  at ??= monthOf(today());
+  const late = planned().filter(x => x.to < thisWeek() && mineOnly(x.own)), [pa, ps] = placing ? find(placing.army, placing.key) : [], last = undos().at(-1), y = view === "year";
+  if (placing && !ps) placing = null;
+  $("#cal").innerHTML = `<div class="tools"><div class="seg" role="group" aria-label="Zoom"><button data-act="view" data-v="month" aria-pressed="${!y}">Month</button><button data-act="view" data-v="year" aria-pressed="${y}">Year</button></div>
+      <div class="mv"><button data-act="go" data-by="-1" aria-label="Earlier">‹</button><h1>${y ? ymd(at)[0] : fmt(at, { month: "long", year: "numeric" })}</h1><button data-act="go" data-by="1" aria-label="Later">›</button><button data-act="now" ${at === monthOf(today()) ? "disabled" : ""}>Today</button></div>
+      <div class="seg" role="group" aria-label="Whose steps">${[0, 1, 2].map(p => `<button data-act="who" data-p="${p}" aria-pressed="${who === p}" ${p ? `aria-label="${esc(nameOf(p))}"` : ""}>${p ? `${badge(p)} <span class="nm">${esc(nameOf(p))}</span>` : "Both"}</button>`).join("")}</div>
+      ${canEdit ? `<div class="do"><button data-act="fill">Fill…</button><button data-act="push">Push back…</button><button data-act="undo" ${last ? `title="${esc(last.label)}"` : "disabled"}>Undo</button></div>` : ""}</div>
+    ${late.length && !placing ? `<p class="note bad"><span><b>${many(late.length, "step")} late</b>, ${est(late.reduce((t, x) => t + x.left, 0))} of work.</span>${canEdit ? `<button data-act="push">Push back…</button>` : ""}</p>` : ""}
+    ${placing && ps ? `<div class="note place" role="status"><span>Choose a week for <b>${esc(pa.name)}: ${esc(stepName(ps))}</b> <span class="soft">${est(left(pa, ps.units))}</span></span><button data-act="skip">Skip</button><button data-act="step" data-army="${pa.id}" data-key="${ps.key}">Details</button><button data-act="stopput">Stop</button></div>` : ""}
+    <div class="cgrid"><div id="board" class="${placing ? "putting" : ""}">${y ? yearHTML() : monthHTML()}<p class="soft small foot">${y ? "Tap a month to open it." : "~ means an estimate. * means that week has its own hours."}</p></div><aside id="side">${sideHTML()}</aside></div>`;
+}
+/* Moving steps */
+function moveStep(a, s, f, t) {
+  if (f !== null && f === from(s) && t === to(s)) return;
+  const label = f === null ? `${stepName(s)} has no date now` : s.date === null ? `${stepName(s)}: ${weekName(f)}` : t !== f && f === from(s) ? `${stepName(s)} runs to ${short(t + 6)}` : `${stepName(s)} moved to ${weekName(f)}`;
+  return changeSteps(label, [newHeading(a, s, { from: f, to: t })]);
+}
+const following = (a, s) => a.steps.slice(a.steps.indexOf(s) + 1).find(x => x.date === null && !isDone(a, x) && mineOnly(owners(a, x)));
+function show(w) { const m = monthOf(w), last = monday(dn(ymd(at)[0], ymd(at)[1] + 1, 1) - 1); if (view === "month" && (w < monday(at) || w > last)) at = m }
+function startPut(a, s) {
+  placing = { army: a.id, key: s.key }; tab = "calendar"; view = "month"; at ??= monthOf(today()); if (s.date !== null) at = monthOf(Math.max(from(s), monday(today())));
+  $("#sheet").close(); render(); $("#cal").scrollIntoView({ block: "start" });
+}
+function putHere(w) {
+  const [a, s] = find(placing.army, placing.key), more = s.date === null && following(a, s), long = s.date === null ? 0 : to(s) - from(s);
+  placing = more ? { army: a.id, key: more.key } : null;
+  if (!moveStep(a, s, w, w + long)) render();
+}
+/* Dragging, for a mouse or pen. Touch uses taps, so the page still scrolls. */
+let ghost, hoverNav, swallow = false;
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest("[data-drag]");
+  if (!el || !canEdit || e.button || e.pointerType === "touch") return;
+  const [a, s] = find(el.dataset.army, el.dataset.key);
+  if (s) drag = { a, s, x: e.clientX, y: e.clientY, grip: !!e.target.closest("[data-grip]"), off: s.date === null || !el.dataset.in ? 0 : +el.dataset.in - from(s), on: false };
+});
+document.addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.on = true; document.body.classList.add("dragging");
+    ghost = document.createElement("div"); ghost.className = "ghost"; ghost.textContent = drag.grip ? `Stretch ${stepName(drag.s)}` : stepName(drag.s); document.body.append(ghost);
+  }
+  drag.cx = e.clientX; drag.cy = e.clientY; aim();
+});
+function aim() {
+  ghost.style.transform = `translate(${drag.cx + 12}px,${drag.cy + 12}px)`;
+  const el = document.elementFromPoint(drag.cx, drag.cy), wk = el?.closest("[data-w]"), off = !drag.grip && drag.s.date !== null && el?.closest("[data-off]"), nav = el?.closest('[data-act="go"]');
+  document.querySelectorAll(".aim").forEach(x => x.classList.remove("aim"));
+  (wk || off)?.classList.add("aim"); drag.w = wk ? +wk.dataset.w : null; drag.none = !!off;
+  if (nav?.dataset.by !== hoverNav?.by) { clearInterval(hoverNav?.t); hoverNav = nav ? { by: nav.dataset.by, t: setInterval(() => { at = monthBy(+hoverNav.by); renderCal() }, 700) } : null }
+}
+setInterval(() => { if (!drag?.on) return; const h = innerHeight, y = drag.cy, v = y < 60 ? y - 60 : y > h - 60 ? y - h + 60 : 0; if (v) { scrollBy(0, v / 3); aim() } }, 16);
+function endDrag(drop) {
+  const d = drag; drag = null; clearInterval(hoverNav?.t); hoverNav = null;
+  if (!d?.on) return;
+  ghost.remove(); document.body.classList.remove("dragging"); document.querySelectorAll(".aim").forEach(x => x.classList.remove("aim"));
+  swallow = true; setTimeout(() => swallow = false, 50);
+  const [a, s] = find(d.a.id, d.s.key);
+  if (!drop || !s) return render();
+  let r;
+  if (d.grip && d.w !== null) r = moveStep(a, s, from(s), Math.max(from(s), d.w));
+  else if (d.w !== null) { const f = d.w - d.off; r = moveStep(a, s, f, f + (s.date === null ? 0 : to(s) - from(s))) }
+  else if (d.none) r = moveStep(a, s, null, null);
+  if (!r) render();
+}
+document.addEventListener("pointerup", () => endDrag(true));
+document.addEventListener("pointercancel", () => endDrag(false));
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (drag) endDrag(false); else if (placing && !document.querySelector("dialog[open]")) { placing = null; render() } });
+document.addEventListener("click", e => { if (swallow) { e.stopPropagation(); e.preventDefault(); swallow = false } }, true);
+document.addEventListener("toggle", e => { const id = e.target.dataset?.pile; if (id) { if (!open.size) document.querySelectorAll("[data-pile][open]").forEach(d => open.add(d.dataset.pile)); e.target.open ? open.add(id) : open.delete(id); if (!open.size) open.add("-") } }, true);
+
+/* Sheets: one dialog, redrawn from ctx */
+let sheetFn = null, ctx = {}, whoThen = null;
+function sheet(fn, c = {}) { sheetFn = fn; ctx = c; paint(); if (!$("#sheet").open) $("#sheet").showModal(); $("#sheet").scrollTop = 0 }
+function paint() { const f = document.activeElement, key = f?.closest("#sheet") && (f.name ? `#sheet [name="${f.name}"]` : f.dataset.act ? "#sheet " + same(f) : ""); $("#sheet").innerHTML = sheetFn(); if (key) document.querySelector(key)?.focus({ preventScroll: true }) }
+const closeRow = (more = "") => `<div class="row">${more}<span class="gap"></span><button data-act="close">Close</button></div>`;
+const weekOptions = (sel, a = thisWeek(), n = 157) => { const l = Array.from({ length: n }, (_, i) => a + 7 * i); if (sel !== null && !l.includes(sel)) l.unshift(sel); return l.map(w => `<option value="${w}" ${w === sel ? "selected" : ""}>${w === thisWeek() ? "This week, " : ""}${fmt(w, { day: "numeric", month: "short", ...(ymd(w)[0] !== ymd(today())[0] ? { year: "numeric" } : {}) })}</option>`).join("") };
+const errLine = () => `<p class="err" role="alert">${esc(ctx.err || "")}</p>`;
+
+function stepSheet() {
+  const [a, s] = find(ctx.army, ctx.key);
+  if (!s) return `<h2>That step has changed</h2><p>Its list was edited on another device.</p>${closeRow()}`;
+  const b = built(a, s.units), t = sum(spent(a, s)), over = isDone(a, s), f = from(s), len = f === null ? 1 : (to(s) - f) / 7 + 1, id = `data-army="${a.id}" data-key="${s.key}"`, run = timing();
+  return `<h2>${esc(stepName(s))}</h2><p class="soft">${esc(a.name)} · ${b.n} of ${many(b.of, "model")} built${over ? "" : ` · ${est(left(a, s.units))} left`}${t ? ` · ${exact(t)} spent` : ""}</p>
+    <p class="row"><button class="go" data-act="openstep" ${id}>${over || !canEdit ? "Open in the army" : "Open and tick models"}</button>${canEdit && !over ? run?.army === a.id && run.key === s.key ? `<button data-act="stop">Stop timer</button>` : `<button data-act="time" ${id}>Start timer</button>` : ""}${canEdit ? `<button data-act="addtime" ${id}>Add time</button>` : ""}</p>
+    ${canEdit ? `<div class="grid2"><label>Starts <select name="start" data-do="start">${f === null ? '<option value="" selected>No date yet</option>' : ""}${weekOptions(f)}</select></label>
+      <div><span class="lab">Runs for</span><div class="stepper"><button data-act="len" data-by="-1" aria-label="One week shorter" ${f === null || len < 2 ? "disabled" : ""}>−</button><output>${many(len, "week")}</output><button data-act="len" data-by="1" aria-label="One week longer" ${f === null ? "disabled" : ""}>+</button></div></div>
+      <label class="wide1">Builder <select name="by" data-do="by">${whoOptions(byValue(s.who), `Same as the army (${names(a.who || BOTH)})`)}</select></label></div>
+      ${s.units.length > 1 ? `<details class="units" ${ctx.units ?? s.units.some(u => u.by) ? "open" : ""}><summary>Builder of each unit</summary>${s.units.map(u => `<p class="line"><span>${esc(u.name)}<span class="soft"> · ${get(a, u)}/${u.n}</span></span>${unitPicker(a, s, u)}</p>`).join("")}</details>` : ""}` : `<p>${badges(owners(a, s))} ${whenText(s) || "No date yet"}</p>`}
+    ${closeRow(canEdit ? `<button data-act="pick" ${id}>Choose on the calendar</button>${f === null ? "" : `<button data-act="unplan" ${id}>Remove its dates</button>`}` : "")}`;
+}
+function weekSheet() {
+  const w = ctx.week, load = loads(), here = planned().filter(x => x.from <= w && w <= x.to), none = armies.map(a => [a, a.steps.filter(s => s.date === null && !isDone(a, s))]).filter(x => x[1].length);
+  return `<h2>${weekName(w)}</h2>
+    <div class="grid2">${BOTH.map(p => { const own = weeks[p + ":" + w]; return `<label>${badge(p)} ${esc(nameOf(p))}, hours <input type="number" name="h${p}" min="0" max="168" step="0.5" inputmode="decimal" value="${own ?? cfg["hours" + p]}"><span class="soft small">${own === undefined ? "The usual hours" : `Usually ${cfg["hours" + p]}`}${w >= thisWeek() ? `. ${load[p].get(w) ? est(load[p].get(w)) : "Nothing"} planned` : ""}</span></label>` }).join("")}</div>${errLine()}
+    <p class="row"><button class="go" data-act="saveweek">Save hours</button><button data-act="usual">Back to usual</button><button data-act="away">Away this week</button></p>
+    ${here.length ? `<p class="lab">Planned this week</p>${here.map(x => `<button class="un" data-act="step" ${stepId(x)}>${badges(x.own)}<span><b>${esc(x.a.name)}</b> ${esc(stepName(x.s))}</span><span class="soft">${est(x.left)}</span></button>`).join("")}` : ""}
+    ${none.length ? `<label>Add a step to this week <select name="add" data-do="add"><option value="">Choose a step…</option>${none.map(([a, l]) => `<optgroup label="${esc(a.name)}">${l.map(s => `<option value="${a.id}|${s.key}">${esc(stepName(s))} (${est(left(a, s.units))})</option>`).join("")}</optgroup>`).join("")}</select></label>` : ""}${closeRow()}`;
+}
+/* What a set of moves would do: finish dates first, then each step */
+function previewHTML(moves) {
+  const now = planned(), next = withMoves(moves), list = armies.filter(a => next.some(x => x.a.id === a.id)), hit = new Set(moves.map(x => x.a.id)), load = loads(next), changed = moves.filter(x => x.s.date === null || x.from !== from(x.s) || x.to !== to(x.s));
+  const old = new Set(clashes(now).map(c => [c.p, c.a.id, c.b.id].join())), bad = clashes(next).filter(c => (hit.has(c.a.id) || hit.has(c.b.id)) && !old.has([c.p, c.a.id, c.b.id].join()));
+  const over = BOTH.flatMap(p => [...load[p]].filter(([w, m]) => m - avail(p, w) > 0.5 && moves.some(x => x.own.includes(p) && x.from <= w && w <= x.to)).map(([w, m]) => `${esc(nameOf(p))} is over by ${est(m - avail(p, w))} in the week of ${short(w)}`));
+  return `${list.filter(a => hit.has(a.id)).map(a => { const x = finishOf(a, now), y = finishOf(a, next), n = undated(a) - moves.filter(m => m.a.id === a.id && m.s.date === null).length; return `<p class="fin big"><b>${esc(a.name)}</b><span>${x !== null && x !== y ? `<s>${short(x)}</s> → ` : "finishes "}<b>${short(y)}</b>${a.due !== null ? ` · ${against(y, a.due)} (${short(a.due)})` : ""}${n ? ` · ${many(n, "step")} still to date` : ""}</span></p>` }).join("")}
+    ${bad.map(c => `<p class="late small">${esc(nameOf(c.p))} would have ${esc(c.a.name)} and ${esc(c.b.name)} in the same week, ${many(c.weeks, "time")}.</p>`).join("")}${over.map(t => `<p class="late small">${t}.</p>`).join("")}
+    <ol class="moves">${changed.map(x => `<li>${badges(x.own)}<span>${hit.size > 1 ? `<b>${esc(x.a.name)}</b> ` : ""}${esc(stepName(x.s))}</span><span class="soft">${x.s.date === null ? "" : `<s>${short(from(x.s))}</s> → `}${x.from === x.to ? short(x.from) : `${short(x.from)} to ${short(x.to + 6)}`}</span></li>`).join("")}</ol>`;
+}
+const toChanges = moves => moves.map(x => newHeading(x.a, x.s, { from: x.from, to: x.to }));
+/* After whatever these builders already have planned, plus the usual break */
+function firstFree(a) {
+  const own = new Set(a.steps.filter(s => !isDone(a, s)).flatMap(s => owners(a, s))), end = Math.max(...planned().filter(x => x.a.id !== a.id && x.own.some(p => own.has(p))).map(x => x.to));
+  return end > -Infinity ? Math.max(thisWeek(), end + 7 + 7 * cfg.gap) : thisWeek();
+}
+function fillSheet() {
+  const list = armies.filter(a => a.n && built(a).n < a.n), a = armyOf(ctx.army) || list[0];
+  if (!a) return `<h2>Fill</h2><p>Every army is built.</p>${closeRow()}`;
+  ctx.army = a.id; ctx.start ??= firstFree(a); ctx.keep ??= undated(a) > 0;
+  const plan = fill(a, ctx.start, ctx.keep, ctx.split), moves = plan.moves || [], n = toChanges(moves).filter(c => c.was !== c.now).length;
+  const y = moves.length ? finishOf(a, withMoves(moves)) : null, miss = y !== null && a.due !== null && y > a.due && a.due > ctx.start;
+  const need = miss ? hoursNeeded(a, ctx.start, ctx.keep, ctx.split) : null, tight = miss && !ctx.split ? hoursNeeded(a, ctx.start, ctx.keep, true) : null;
+  const says = n => `${n.h}h a week${n.own.length > 1 ? " each" : ""}`;
+  ctx.moves = moves; ctx.label = `Filled ${a.name}`;
+  return `<h2>Fill</h2><p class="soft">Lays one army's unfinished steps out in list order, inside your free hours. Nothing is saved until you say so.</p>
+    <div class="grid2"><label>Army <select name="army" data-do="ctx">${list.map(x => `<option value="${x.id}" ${x === a ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><label>From <select name="start" data-do="ctxn">${weekOptions(ctx.start)}</select></label></div>
+    <label class="tick"><input type="checkbox" name="keep" data-do="ctxb" ${ctx.keep ? "checked" : ""}> Leave steps that already have dates where they are</label>
+    <label class="tick"><input type="checkbox" name="split" data-do="ctxb" ${ctx.split ? "checked" : ""}> Split small steps across weeks, to use every hour</label>
+    <div class="preview">${plan.stuck ? `<p class="late">${esc(stepName(plan.stuck.s))} doesn't fit anywhere, because its builder has no free hours. Set some hours in Settings.</p>` : !n ? `<p>Nothing would change.</p>` : previewHTML(moves)}
+    ${miss ? `<p>${need ? `To finish by ${short(a.due)}, plan on ${says(need)}${tight && tight.h < need.h ? `, or ${says(tight)} if small steps are split` : ""}.` : tight ? `To finish by ${short(a.due)}, split small steps and plan on ${says(tight)}.` : `There's no way to reach ${short(a.due)} from this start.`} You can change your usual hours in Settings.</p>` : ""}</div>
+    <div class="row"><button class="go" data-act="savemoves" ${n ? "" : "disabled"}>Save plan</button><button data-act="close">Cancel</button></div>`;
+}
+function pushSheet() {
+  const list = armies.filter(a => planned([a]).length), plan = pushBack(ctx.army || null), moves = plan.moves || [];
+  ctx.moves = moves; ctx.label = ctx.army ? `Pushed back ${armyOf(ctx.army).name}` : "Pushed everything back";
+  return `<h2>Push back</h2><p class="soft">Brings late work to this week and moves later steps only as far as they need. Nothing is saved until you say so.</p>
+    <label>Which armies <select name="army" data-do="ctx"><option value="">All of them</option>${list.map(a => `<option value="${a.id}" ${a.id === ctx.army ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select></label>
+    <div class="preview">${plan.stuck ? `<p class="late">${esc(stepName(plan.stuck.s))} doesn't fit anywhere, because its builder has no free hours.</p>` : moves.length ? previewHTML(moves) : `<p>Nothing is late here, so nothing needs to move.</p>`}</div>
+    <div class="row"><button class="go" data-act="savemoves" ${moves.length ? "" : "disabled"}>Save plan</button><button data-act="close">Cancel</button></div>`;
+}
+function daySheet() {
+  const d = ctx.day, rows = builds().filter(h => h.day === d), times = allTime().filter(t => t.day === d), name = (id, u) => { const a = armyOf(id), x = a?.steps.flatMap(s => s.units).find(x => x.id === u); return `<b>${esc(a?.name || id)}</b> ${esc(x?.name || u)}` };
+  return `<h2>${fmt(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
+    ${rows.map((h, i) => `<p class="line">${canEdit && !h.op ? `<label class="by" title="Change who built these">${h.who ? badge(h.who) : '<i class="pb p0"></i>'}<select data-credit="${i}" aria-label="Who built these">${h.who ? "" : '<option value="" selected>No name</option>'}${BOTH.map(p => `<option value="${p}" ${h.who === p ? "selected" : ""}>${esc(nameOf(p))}</option>`).join("")}</select></label>` : h.who ? badge(h.who) : ""}<span>${name(h.army, h.unit)}</span><b>${h.n}</b>${canEdit && !h.op ? `<button data-act="mark" data-army="${esc(h.army)}" data-unit="${esc(h.unit)}" data-by="${h.who || 0}">Built earlier</button>` : ""}</p>`).join("")}
+    ${times.map(t => `<p class="line">${t.who ? badge(t.who) : ""}<span>Time on ${name(t.army, t.unit)}</span><b>${exact(t.minutes)}</b>${canEdit && !t.op ? `<button data-act="deltime" data-id="${t.id}">Remove</button>` : ""}</p>`).join("")}
+    ${rows.length || times.length ? "" : `<p class="soft">Nothing is logged on this day.</p>`}${closeRow()}`;
+}
+function timeSheet() {
+  const [a, s] = find(ctx.army, ctx.key), h = ctx.minutes === undefined ? "" : Math.floor(ctx.minutes / 60), m = ctx.minutes === undefined ? "" : ctx.minutes % 60;
+  return `<h2>${ctx.run ? "Save this time" : "Add time"}</h2><p class="soft">${esc(a?.name || "")}: ${esc(s ? stepName(s) : "a step that has changed")}</p>
+    <form data-form="time"><div class="grid2"><label>Hours <input type="number" name="h" min="0" max="999" inputmode="numeric" value="${h}"></label><label>Minutes <input type="number" name="m" min="0" max="59" inputmode="numeric" value="${m}"></label>
+      <label>Builder <select name="p">${BOTH.map(p => `<option value="${p}" ${p === (ctx.who || me) ? "selected" : ""}>${esc(nameOf(p))}</option>`).join("")}</select></label><label>Day <input type="date" name="d" value="${iso(ctx.day ?? today())}" max="${iso(today())}"></label></div>
+      <label class="tick"><input type="checkbox" name="old"> This was before I started tracking, so leave the day off</label>${errLine()}
+      <div class="row"><button class="go">Save time</button>${ctx.run ? `<button type="button" data-act="close">Keep timing</button><span class="gap"></span><button type="button" class="bad" data-act="droptimer">Throw away</button>` : `<button type="button" data-act="close">Cancel</button>`}</div></form>`;
+}
+function timesSheet() {
+  const a = armyOf(ctx.army), rows = [...spent(a)].reverse(), st = t => a.steps.find(s => s.units.some(u => u.id === t.unit));
+  return `<h2>Time on ${esc(a.name)}</h2><p class="soft">${BOTH.map(p => `${esc(nameOf(p))}: ${exact(sum(rows.filter(t => t.who === p)))}`).join(" · ")}</p>
+    ${rows.map(t => `<p class="line">${t.who ? badge(t.who) : ""}<span>${esc(st(t) ? stepName(st(t)) : "A step that's gone")}<span class="soft"> · ${t.day === null ? "before tracking" : short(t.day)}</span></span><b>${exact(t.minutes)}</b>${t.op ? "" : `<button data-act="deltime" data-id="${t.id}">Remove</button>`}</p>`).join("") || `<p>No time logged yet. Start the timer on a step, or add time you've already spent.</p>`}
+    <label>Add time to <select name="to" data-do="timeto"><option value="">Choose a step…</option>${a.steps.map(s => `<option value="${s.key}">${esc(stepName(s))}</option>`).join("")}</select></label>${closeRow()}`;
+}
+const KINDS = [["foot", "Foot squad"], ["hero", "Single foot model"], ["mount", "Mount"], ["bike", "Bike"], ["vehicle", "Vehicle"], ["monster", "Monster"]];
+function setSheet() {
+  const t = timings();
+  return `<h2>Settings</h2><form data-form="settings">
+    <p class="lab">Builders</p><p class="soft small">The site is public, so anyone with the link sees these names.</p>
+    <div class="grid2">${BOTH.map(p => `<label>${badge(p)} Name <input name="name${p}" maxlength="24" value="${esc(cfg["name" + p])}" autocomplete="off"></label>`).join("")}${BOTH.map(p => `<label>${badge(p)} Usual hours a week <input type="number" name="hours${p}" min="0" max="168" step="0.5" inputmode="decimal" value="${cfg["hours" + p]}"></label>`).join("")}</div>
+    <label>Free weeks between armies <input type="number" name="gap" min="0" max="52" step="1" inputmode="numeric" value="${cfg.gap}"></label>
+    <p class="lab">Minutes per model</p><p class="soft small">Used for every estimate. Once you finish a step with time logged, your real minutes show here.</p>
+    <div class="grid2">${KINDS.map(([k, n]) => `<label>${n} <input type="number" name="${k}" min="1" max="6000" step="1" inputmode="numeric" value="${cfg[k]}">${t[k] ? `<span class="soft small">Timed: ${Math.max(1, Math.round(t[k].m / t[k].n))} over ${many(t[k].n, "model")} <button type="button" class="link" data-act="usetimed" data-kind="${k}" data-v="${Math.max(1, Math.round(t[k].m / t[k].n))}">Use it</button></span>` : ""}</label>`).join("")}</div>${errLine()}
+    <div class="row"><button class="go">Save settings</button><button type="button" data-act="close">Cancel</button><span class="gap"></span><button type="button" data-act="whoami">${me ? `This device: ${esc(nameOf(me))}` : "Who's building?"}</button></div></form>`;
+}
+function whoSheet() {
+  const named = cfg.name1 && cfg.name2;
+  return `<h2>Who's building?</h2>${named && !ctx.edit ? `<p class="soft">This device's ticks and time are saved under this name. You can change it in Settings.</p><div class="pick">${BOTH.map(p => `<button data-act="iam" data-p="${p}" ${me === p ? 'aria-pressed="true"' : ""}>${badge(p)} ${esc(nameOf(p))}</button>`).join("")}</div>`
+    : `<p class="soft">Type both names. The site is public, so anyone with the link sees them.</p><form data-form="names"><div class="grid2">${BOTH.map(p => `<label>${p === 1 ? "First" : "Second"} builder <input name="name${p}" maxlength="24" required value="${esc(cfg["name" + p])}" autocomplete="off"></label>`).join("")}</div>${errLine()}<div class="row"><button class="go">Next</button></div></form>`}`;
+}
+function askWho(then) { whoThen = then || null; sheet(whoSheet) }
+
+/* Taps on anything with data-act */
+const acts = {
+  close: () => $("#sheet").close(),
+  step: d => sheet(stepSheet, { army: d.army, key: d.key }),
+  week: d => sheet(weekSheet, { week: +d.week }),
+  day: d => sheet(daySheet, { day: +d.day }),
+  fill: d => sheet(fillSheet, { army: d.army || (placing?.army) || (planned().length ? "" : current()?.id) }),
+  push: () => sheet(pushSheet, { army: "" }),
+  undo: undoLast,
+  view: d => { view = d.v; keep.set("bench-view", view); render() },
+  who: d => { who = +d.p; render() },
+  go: d => { at = monthBy(+d.by); render() },
+  now: () => { at = monthOf(today()); render() },
+  month: d => { at = +d.at; view = "month"; keep.set("bench-view", view); render() },
+  army: d => goArmy(d.army),
+  openstep: d => { $("#sheet").close(); goArmy(d.army, d.key) },
+  pick: d => { const [a, s] = find(d.army, d.key); if (s) startPut(a, s) },
+  put: d => putHere(+d.week),
+  stopput: () => { placing = null; render() },
+  skip: () => { const [a, s] = find(placing.army, placing.key), n = following(a, s); placing = n ? { army: a.id, key: n.key } : null; render() },
+  unplan: d => { const [a, s] = find(d.army, d.key); moveStep(a, s, null, null); paint() },
+  len: d => { const [a, s] = find(ctx.army, ctx.key); moveStep(a, s, from(s), Math.max(from(s), to(s) + 7 * d.by)); paint() },
+  savemoves: () => { const { moves, label } = ctx, w = Math.min(...moves.map(x => x.from)); $("#sheet").close(); placing = null; if (tab === "calendar" && view === "month") { at ??= monthOf(today()); show(Math.max(w, thisWeek())) } changeSteps(label, toChanges(moves)) },
+  saveweek: () => putHours(p => { const v = $(`#sheet [name=h${p}]`).value; return v === "" ? NaN : +v }),
+  usual: () => putHours(() => null),
+  away: () => { if (!me) return askWho(); putHours(p => p === me ? 0 : undefined) },
+  time: d => { if (!me) return askWho(() => acts.time(d)); if (timing()) return acts.stop(); keep.set("bench-timer", { army: d.army, key: d.key, start: Date.now(), who: me }); $("#sheet").open && $("#sheet").close(); render() },
+  stop: () => { const t = timing(); if (t) sheet(timeSheet, { ...t, run: true, minutes: Math.max(1, Math.round((Date.now() - t.start) / 6e4)), day: localDay(new Date(t.start)) }) },
+  droptimer: () => { keep.set("bench-timer", null); $("#sheet").close(); render() },
+  addtime: d => sheet(timeSheet, { army: d.army, key: d.key }),
+  times: d => sheet(timesSheet, { army: d.army }),
+  deltime: async d => { if (await post("/time/" + d.id, null, "DELETE")) { timeRows = timeRows.filter(t => t.id !== d.id); writes++; paint(); render() } },
+  mark: async d => { const day = ctx.day; $("#sheet").close(); await markEarlier({ army: d.army, unit: d.unit, day: iso(day), who: +d.by || null }, true) },
+  usetimed: d => { $(`#sheet [name=${d.kind}]`).value = d.v },
+  whoami: () => askWho(),
+  iam: d => { me = +d.p; keep.set("bench-me", me); const f = whoThen; whoThen = null; $("#sheet").close(); render(); f?.() },
+};
+function goArmy(id, key) {
+  tab = "armies"; keep.set("bench-tab", tab); sel = id; keep.set("bench-sel", sel); earlierMode = false; shutDone();
+  const a = armyOf(id), i = a?.steps.findIndex(s => s.key === key); if (i >= 0) shut.delete(i);
+  render(); scrollTo({ top: 0 }); $("#nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (i >= 0) document.getElementById("s-" + key)?.scrollIntoView({ block: "start" });
+}
+function putHours(value) {
+  const w = ctx.week, todo = BOTH.map(p => { let v = value(p); if (v === cfg["hours" + p]) v = null; return [p, v] }).filter(([, v]) => v !== undefined);
+  if (todo.some(([, v]) => v !== null && !(v >= 0 && v <= 168))) { ctx.err = "Hours go from 0 to 168."; return paint() }
+  $("#sheet").close();
+  for (const [p, v] of todo) setWeek(`${nameOf(p)}: ${v === null ? "usual hours" : v + "h"}, ${weekName(w)}`, p, w, v);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) acts[b.dataset.act](b.dataset) });
+const picks = {
+  start: v => { const [a, s] = find(ctx.army, ctx.key), len = s.date === null ? 0 : to(s) - from(s); if (v) { moveStep(a, s, +v, +v + len); at = monthOf(+v); paint() } },
+  by: v => { chooseBy(ctx.army, { byStep: ctx.key }, v); if (sheetFn === stepSheet) paint() },
+  add: v => { const [id, key] = v.split("|"), [a, s] = find(id, key); if (s) { moveStep(a, s, ctx.week, ctx.week); paint() } },
+  ctx: (v, el) => { ctx[el.name] = v; if (sheetFn === fillSheet) ctx.start = ctx.keep = undefined; paint() },
+  ctxn: (v, el) => { ctx[el.name] = +v; paint() },
+  ctxb: (v, el) => { ctx[el.name] = el.checked; paint() },
+  timeto: v => v && sheet(timeSheet, { army: ctx.army, key: v }),
+};
+$("#sheet").addEventListener("change", e => {
+  const t = e.target, v = t.value;
+  if (t.dataset.byUnit) { ctx.units = true; chooseBy(ctx.army, t.dataset, v); return paint() }
+  if (t.dataset.credit) {
+    const h = builds().filter(h => h.day === ctx.day)[t.dataset.credit], u = armyOf(h.army)?.steps.flatMap(s => s.units).find(u => u.id === h.unit);
+    t.disabled = true;
+    return credit(`${h.n} ${u?.name || h.unit}: built by ${nameOf(+v)}`, { army: h.army, unit: h.unit, day: iso(h.day), was: h.who }, +v, h.who).then(() => { if (sheetFn === daySheet) paint() });
+  }
+  picks[t.dataset.do]?.(v, t);
+});
+$("#sheet").addEventListener("close", () => { sheetFn = null; whoThen = null; setTimeout(() => { if (!inUse()) load() }, 400) });
+$("#sheet").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)), kind = e.target.dataset.form, bad = t => { $("#sheet .err").textContent = t };
+  if (kind === "time") {
+    const minutes = (+f.h || 0) * 60 + (+f.m || 0), d = day(f.d);
+    if (!(minutes > 0)) return bad("Type how long it took.");
+    if (!f.old && (d === null || d > today())) return bad("Choose a day up to today.");
+    const op = crypto.randomUUID();
+    if (ctx.run) keep.set("bench-timer", null);
+    $("#sheet").close(); enqueue({ path: "/time", op, id: op, army: ctx.army, unit: ctx.key, who: +f.p, day: f.old ? null : iso(d), minutes }); render(); toast(`Saved ${exact(minutes)}`);
+  } else {
+    const set = {};
+    for (const [k, v] of Object.entries(f)) { const x = k.startsWith("name") ? v.trim() : +v; if (v === "" && !k.startsWith("name")) return bad("Fill in every number."); if (x !== cfg[k]) set[k] = x }
+    const n1 = set.name1 ?? cfg.name1, n2 = set.name2 ?? cfg.name2;
+    if (n1 && n1.toLowerCase() === n2.toLowerCase()) return bad("Use two different names.");
+    if ([1, 2].some(p => cfg["name" + p] && set["name" + p] === "")) return bad("A name can be changed but not left empty.");
+    if ([n1, n2].some(n => /[@#|]/.test(n) || n.toLowerCase() === "both")) return bad('Names can\'t use @, # or |, or be "both".');
+    if (kind === "names") { const then = whoThen; if (await setConfig(null, set)) { whoThen = then; paint() } return }
+    $("#sheet").close(); if (Object.keys(set).length) setConfig("Settings changed", set);
+  }
+});
+
+/* Army view taps */
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; keep.set("bench-tab", tab); placing = null; render(); scrollTo({ top: 0 }) });
 $("#nav").addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b) return;
-  $("#toast").hidden = true; sel = b.dataset.a; keep.set("bench-sel", sel); shutDone(); render(); scrollTo({ top: 0 });
+  $("#toast").hidden = true; earlierMode = false; sel = b.dataset.a; keep.set("bench-sel", sel); shutDone(); render(); scrollTo({ top: 0 });
   $("#nav [aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" });
 });
 $("#main").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
+  const b = e.target.closest("button"); if (!b || b.dataset.act) return;
   if (b.id === "editBtn") return openEdit(current());
   if (b.dataset.open) { shut.delete(+b.dataset.open); return render() }
   const a = current(), u = a.steps.flatMap(s => s.units).find(x => x.id === b.dataset.u);
   if (!u) return;
   if (b.dataset.by) tick(a, u, get(a, u) + +b.dataset.by);
   else { const i = +b.dataset.i; tick(a, u, get(a, u) === i + 1 ? i : i + 1) }
+});
+$("#main").addEventListener("change", e => {
+  if (e.target.id === "earlier") { earlierMode = e.target.checked; return }
+  const t = e.target, f = t.dataset.detail, a = current(), v = t.value;
+  if (t.closest(".by")) { t.blur(); return chooseBy(a.id, t.dataset, v) }
+  if (!f) return;
+  if (f === "due" && v && day(v) < dn(2020, 1, 1)) return; // a year still being typed
+  e.target.blur();
+  changeDetail(v ? `${a.name}: target ${short(day(v))}` : `${a.name}: no target`, a.id, f, v);
 });
 
 /* Adding and editing lists */
@@ -380,11 +1230,10 @@ $("#text").addEventListener("input", () => { if (!editing) keep.set("bench-draft
 $("#add").onclick = () => openEdit();
 $("#cancel").onclick = () => $("#edit").close();
 async function change(fn, path, method, body) {
-  if (!LOCAL) {
-    let r; try { r = await call(path, method, body) } catch {}
-    if (!r?.ok) { $("#say").textContent = r?.status === 401 ? "This device is locked. Close this and unlock first." : "That didn't save. Check your connection and try again."; return false }
-  }
-  fn(); if (LOCAL) local.save();
+  let r; try { r = await call(path, method, body) } catch {}
+  if (r?.status === 409) load(true, true); // so reopening the list shows the latest at once
+  if (!r?.ok) { $("#say").textContent = r?.status === 401 ? "This device is locked. Close this and unlock first." : r?.status === 409 ? "This list changed on another device while you had it open. Copy your text, close this, then open it again to see the latest." : "That didn't save. Check your connection and try again."; return false }
+  fn(); writes++;
   return true;
 }
 $("#save").onclick = async () => {
@@ -392,15 +1241,15 @@ $("#save").onclick = async () => {
   const ok = await change(() => {
     const a = { ...p, id, text: start }, i = armies.findIndex(x => x.id === id);
     i < 0 ? armies.push(a) : armies[i] = a;
-  }, "/armies/" + id, "PUT", { text: start });
+  }, "/armies/" + id, "PUT", { text: start, was: (editing || armies.find(x => x.id === id))?.text });
   if (!ok) return;
   if (!editing) keep.set("bench-draft", "");
   sel = id; keep.set("bench-sel", sel); shutDone(); $("#edit").close(); render();
 };
 $("#remove").onclick = async e => {
-  if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Remove it and its ticks?"; return }
+  if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Remove it, its ticks and its time?"; return }
   const id = editing.id;
-  if (await change(() => { armies = armies.filter(a => a.id !== id); delete done[id]; delete week[id] }, "/armies/" + id, "DELETE")) { sel = null; keep.set("bench-sel", null); shutDone(); $("#edit").close(); render() }
+  if (await change(() => { armies = armies.filter(a => a.id !== id); delete done[id]; timeRows = timeRows.filter(t => t.army !== id); history = history.filter(x => x.army !== id) }, "/armies/" + id, "DELETE")) { sel = null; keep.set("bench-sel", null); shutDone(); $("#edit").close(); render() }
 };
 const move = by => async () => {
   // Move past the next army shown in the same group, so each press visibly moves it.
@@ -418,10 +1267,17 @@ $("#lockForm").addEventListener("submit", async e => {
   e.preventDefault();
   let r; try { r = await call("/unlock", "POST", { key: $("#key").value }) } catch {}
   if (!r?.ok) { $("#lockErr").textContent = r ? (await r.json().catch(() => ({}))).error || "That didn't work." : "Can't reach the site."; return }
-  $("#key").value = ""; $("#lock").close(); load();
+  $("#key").value = ""; $("#lock").close(); await load(true); if (canEdit && !me) askWho();
 });
 
-if (!LOCAL) { document.addEventListener("visibilitychange", () => { if (!document.hidden && loaded && !$("#edit").open) load() }); addEventListener("online", flush) }
+$("#setBtn").onclick = () => sheet(setSheet);
+$("#edit").addEventListener("close", () => load());
+
+/* Look for the other person's changes when the page comes back and about once a minute, but never under a drag or an open form */
+document.addEventListener("visibilitychange", () => { if (!document.hidden && loaded && !inUse()) load() });
+addEventListener("online", () => { flush(); if (!inUse()) load() });
+setInterval(() => { if (!document.hidden && loaded && !inUse()) load() }, 60000);
+setInterval(clock, 15000);
 load();
 }
 </script>

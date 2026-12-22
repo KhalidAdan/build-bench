@@ -100,7 +100,7 @@ note: Kits outside the two Aeldari lists
 # Ultramarines
 note: Finish the army. Points left still to count.
 
-# Squats
+# Leagues of Votann
 points: 2200
 
 # Custodes

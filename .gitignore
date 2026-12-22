@@ -1,0 +1,9 @@
+# Wrangler scratch files and local databases
+.wrangler/
+
+# Packages, if you ever install any
+node_modules/
+
+# Local secrets
+.dev.vars*
+.env*

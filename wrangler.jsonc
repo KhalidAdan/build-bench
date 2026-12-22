@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "build-bench",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  // Change this line to use another subdomain. Cloudflare makes the DNS record.
+  "routes": [{ "pattern": "build.khld.dev", "custom_domain": true }],
+  // No id needed: wrangler 4.45 or later creates the database on the first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "build-bench" }]
+}

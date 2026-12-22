@@ -1,0 +1,122 @@
+# Grand Cathay
+game: The Old World
+start: 2026-12-21
+due: 2027-02-28
+note: Miao Ying army, 1,999 points
+## 2026-12-21
+10 Jade Warriors, Dragon Guard (first 10) | 129 | Shields. Build the full command here, and dry-fit the Battle Standard Bearer beside it.
+## 2026-12-28
+10 Jade Warriors, Dragon Guard (second 10) | 129 | Shields
+## 2027-01-04
+10 Jade Warriors, second unit (first 10) | 89 | Shields, full command
+## 2027-01-11
+10 Jade Warriors, second unit (second 10) | 89 | Shields
+## 2027-01-18
+20 Peasant Levy | 118 | Long spears, light armour, full command
+## 2027-01-25
+5 Jade Lancers (first 5) [mount] | 109 | Full command
+1 Gate Keeper on Cathayan Warhorse [mount] | 61
+1 Gate Keeper, Battle Standard Bearer | 70 | Joins the Dragon Guard unit
+## 2027-02-01
+6 Iron Hail Gunners | 78 | One is the Marksman
+4 Crane Gunner Teams | 64
+## 2027-02-08
+5 Jade Lancers (second 5) [mount] | 109
+1 Cathayan Grand Cannon [vehicle] | 165 | Only the cannon. The kit's second war machine isn't in this list.
+1 Ogre Loader | 0 | Points are included in the cannon
+## 2027-02-15
+1 Shugengan Lord on Great Spirit Longma [monster] | 304 | Heavy armour. Start Miao Ying this week if he goes quickly.
+## 2027-02-22
+1 Miao Ying, the Storm Dragon [monster] | 485
+
+# Orks, the last 40%
+game: Warhammer 40,000
+start: 2027-03-01
+due: 2027-03-31
+## Bikes
+6 Warbikers [bike] | 140
+1 Wazdakka Gutsmek [bike] | 200
+## Buggies
+1 Rukkatrukk Squigbuggy [vehicle] | 85
+1 Boomdakka Snazzwagon, as a Warbuggy [vehicle] | 70
+1 Deffkilla Wartrike [bike] | 80
+
+# Eldrad's host
+game: Warhammer 40,000
+start: 2027-04-01
+due: 2027-05-09
+note: Farmers, Artisans, Soldiers. Guardian Battlehost, 980 points
+## Eldrad and the Guardians
+11 Storm Guardians | 100 | 10 with shuriken pistol + close combat weapon
+2 Warlock Conclave | 55 | 2 witchblades
+1 Eldrad Ulthran | 110
+## Asurmen's shrine
+10 Dire Avengers | 140 | Avenger shuriken catapult + close combat weapon
+1 Asurmen | 125
+## Falcon
+1 Falcon [vehicle] | 130 | Bright lance, shuriken cannon
+## Spiders and wraiths
+5 Warp Spiders | 100 | Exarch: death spinner + close combat weapon. Aspect Shrine Token.
+5 Wraithguard | 145 | 5 wraithcannons
+1 Spiritseer | 75 | Warlord, Craftworld's Champion
+
+# Corsairs
+game: Warhammer 40,000
+start: 2027-05-10
+due: 2027-08-08
+note: They Have Both Seen the Ending. Corsair Coterie, 1,995 points
+## Voidreavers and Kharseth
+5 Corsair Voidreavers, with Kharseth | 65 | Neuro disruptor + power sword, 3 shuriken pistol + power sword, blaster, mistshield
+5 Corsair Voidreavers B | 65 | Neuro disruptor + power sword, 3 shuriken pistol + power sword, blaster, mistshield
+1 Kharseth | 80
+## Voidscarred and Yriel
+10 Corsair Voidscarred | 125 | Shuriken pistol + power sword, neuro disruptor + power sword, long rifle, wraithcannon, shuriken pistol + fusion pistol, power sword + shuriken pistol + Faolchú, 2 blasters, mistshield
+1 Prince Yriel | 130 | Warlord, Archraider
+## Tanks
+1 Starfangs [vehicle] | 70
+1 Falcon [vehicle] | 130 | Bright lance, twin shuriken catapult
+## Skyreavers
+5 Corsair Skyreavers A | 70 | Fusion gun, blaster, neuro disruptor + corsair blade, 2 shuriken pistol + corsair blade
+10 Corsair Skyreavers B | 155 | 2 fusion guns, 2 blasters, blast pistol + corsair blade, shuriken pistols + corsair blades. Voidstone.
+5 Corsair Skyreavers C | 70 | Fusion gun, blaster, neuro disruptor + corsair blade, 2 shuriken pistol + corsair blade
+## Fire Dragons
+5 Fire Dragons, with Fuegan | 110 | Exarch: dragon fusion gun. Aspect Shrine Token.
+5 Fire Dragons, with the Autarch | 110 | Exarch: dragon fusion gun. Aspect Shrine Token.
+1 Fuegan | 130
+1 Autarch | 70 | Dragon fusion gun, star glaive
+## Rangers
+5 Rangers A | 60
+5 Rangers B | 70 | Camouflaged Snipers
+5 Rangers C | 70 | Camouflaged Snipers
+## Shroud Runners
+6 Shroud Runners [bike] | 165
+## Avatar
+1 Avatar of Khaine | 250
+
+# Aeldari extras
+points: 725
+note: Kits outside the two Aeldari lists
+
+# Ultramarines
+note: Finish the army. Points left still to count.
+
+# Squats
+points: 2200
+
+# Custodes
+points: 2600
+
+# World Eaters
+points: 2000
+
+# Black Legion
+points: 1200
+
+# Iron Warriors
+points: 2000
+
+# Red Corsairs
+points: 2000
+
+# Astra Militarum
+points: 2000

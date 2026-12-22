@@ -94,7 +94,7 @@ Only the first line is required. Blank lines are ignored.
 
 | Line | What it does |
 | --- | --- |
-| `game:` | Shown under the title |
+| `game:` | Shown under the title. Armies with the same game are listed together, with their total points and models |
 | `note:` | Shown under the title, after the game |
 | `due:` | Target date, used to work out models per week |
 | `start:` | With a `due:` date, plans the pace from this date if it's in the future |

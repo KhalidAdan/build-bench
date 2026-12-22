@@ -47,8 +47,12 @@ header{display:flex;align-items:center;gap:10px;padding-block:14px}
 #status:empty{display:none}
 @media(max-width:560px){header{flex-wrap:wrap;row-gap:4px}#status{order:5;width:100%;text-align:left}}
 .cols{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(24px,4vw,52px);padding-bottom:72px}
-nav{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:3px}
+nav{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:3px;scroll-padding-top:88px}
 nav p{font-size:15px;padding:16px 10px 4px}
+nav p.game{position:sticky;top:-3px;z-index:1;background:var(--bg);line-height:1.35;padding-block:12px 8px;font-variant-numeric:tabular-nums}
+nav p.game:first-child{margin-top:-3px;padding-top:7px}
+nav p.game b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
+nav p.game span{display:block}
 nav button{white-space:normal;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;width:100%;text-align:left;border-color:transparent;background:none;padding:8px 10px;align-items:baseline}
 nav button[aria-current]{background:var(--panel);border-color:var(--line)}
 nav b{font-weight:500}
@@ -60,7 +64,8 @@ nav .bar{grid-column:1/-1;height:4px}
 @media(max-width:820px){
   .cols{grid-template-columns:minmax(0,1fr);gap:18px}
   nav{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;margin-inline:-16px;padding:3px 16px 8px;scroll-snap-type:x proximity;scroll-padding:16px}
-  nav p{flex:none;align-self:center;padding:0 4px 0 10px}
+  nav p,nav p.game,nav p.game:first-child{position:static;flex:none;align-self:center;margin:0;padding:0 4px 0 10px;white-space:nowrap}
+  nav p.game:first-child{padding-left:0}
   nav button{flex:none;width:auto;min-width:112px;max-width:190px;border-color:var(--line);scroll-snap-align:start}
 }
 </style>
@@ -204,6 +209,9 @@ let armies = [], done = {}, week = {}, canEdit = LOCAL, keySet = true, loaded = 
 let sel = keep.get("bench-sel", null), shut = new Set(), pending = keep.get("bench-pending", {}), editing = null, fresh = "";
 const get = (a, u) => Math.min(u.n, done[a.id]?.[u.id] || 0);
 const built = (a, units = a.steps.flatMap(s => s.units)) => units.reduce((t, u) => { const d = get(a, u); t.n += d; t.pts += u.pts * d / u.n; t.of += u.n; return t }, { n: 0, pts: 0, of: 0 });
+/* Armies are listed by game, in the order each game first appears. Ones with no game go last. */
+const gameOf = a => (a.game || "").trim(), sameGame = (a, b) => gameOf(a).toLowerCase() === gameOf(b).toLowerCase();
+const byGame = list => list.reduce((g, a) => { const x = g.find(x => sameGame(x[0], a)); x ? x.push(a) : g.push([a]); return g }, []).sort((x, y) => !gameOf(x[0]) - !gameOf(y[0]));
 const isDone = (a, s) => s.units.every(u => get(a, u) === u.n);
 const current = () => armies.find(a => a.id === sel) || armies.find(a => a.n && built(a).n < a.n) || armies[0];
 
@@ -318,7 +326,10 @@ function render() {
   const link = x => { const b = built(x), pc = x.n ? Math.floor(100 * b.n / x.n) : 0;
     return `<button data-a="${x.id}" ${x === a ? 'aria-current="true"' : ""}><b>${esc(x.name)}</b><small>${x.n ? pc + "%" : x.pts ? num(x.pts) : ""}</small>${x.n ? `<span class="bar"><i style="width:${100 * b.n / x.n}%"></i></span>` : ""}</button>` };
   const ready = armies.filter(x => x.n), wait = armies.filter(x => !x.n), at = $("#nav").scrollLeft;
-  $("#nav").innerHTML = ready.map(link).join("") + (wait.length ? `<p class="soft">Waiting for a list</p>` + wait.map(link).join("") : "");
+  const groups = byGame(ready), total = g => {
+    const name = gameOf(g[0]), t = g.reduce((t, x) => { const b = built(x); t.n += b.n; t.of += x.n; t.pts += b.pts; t.all += x.pts; return t }, { n: 0, of: 0, pts: 0, all: 0 });
+    return !name && groups.length === 1 ? "" : `<p class="soft game"><b>${esc(name || "No game set")}</b>${t.all ? `<span>${num(t.pts)} of ${num(t.all)} points</span>` : ""}<span>${num(t.n)} of ${many(t.of, "model")}</span></p>` };
+  $("#nav").innerHTML = groups.map(g => total(g) + g.map(link).join("")).join("") + (wait.length ? `<p class="soft">Waiting for a list</p>` + wait.map(link).join("") : "");
   $("#nav").scrollLeft = at;
   const edit = canEdit ? `<button id="editBtn">Edit list</button>` : "";
   const sub = [a.game, a.note].filter(Boolean).map(esc).join(" · ");
@@ -392,10 +403,12 @@ $("#remove").onclick = async e => {
   if (await change(() => { armies = armies.filter(a => a.id !== id); delete done[id]; delete week[id] }, "/armies/" + id, "DELETE")) { sel = null; keep.set("bench-sel", null); shutDone(); $("#edit").close(); render() }
 };
 const move = by => async () => {
-  const i = armies.indexOf(editing), j = i + by, next = [...armies];
-  if (i < 0 || j < 0 || j >= armies.length) return;
+  // Move past the next army shown in the same group, so each press visibly moves it.
+  const group = armies.filter(a => !a.n === !editing.n && (!a.n || sameGame(a, editing))), k = group.indexOf(editing) + by;
+  if (k < 0 || k >= group.length) return;
+  const i = armies.indexOf(editing), j = armies.indexOf(group[k]), next = [...armies];
   [next[i], next[j]] = [next[j], next[i]];
-  if (await change(() => armies = next, "/order", "POST", { ids: next.map(a => a.id) })) { render(); $("#say").textContent = `Now number ${j + 1} of ${armies.length}.` }
+  if (await change(() => armies = next, "/order", "POST", { ids: next.map(a => a.id) })) { render(); $("#say").textContent = `Now number ${k + 1} of ${group.length}${editing.n ? gameOf(editing) && ` in ${gameOf(editing)}` : " waiting for a list"}.` }
 };
 $("#up").onclick = move(-1); $("#down").onclick = move(1);
 

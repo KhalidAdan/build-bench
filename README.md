@@ -83,17 +83,19 @@ Everyone shares the one edit key. The first unlocked device asks for two names, 
 - Ticks and time are saved with the name of whoever is using that device.
 - Ticks add up. If you each tick two models in the same squad at the same moment, or one of you is offline, the squad gains four. A squad never goes past its size.
 - An open page looks for the other person's changes about once a minute, but not while you're dragging or have a form open.
-- If you both change the same step, the second change is refused and the page shows the latest.
+- If you both change the same step or unit, the second change is refused and the page shows the latest.
 - Changing a builder's name in **Settings** updates every list to match.
 - To choose who builds something, tap the badge with the builders' initials on an army, a step or a single unit. A unit follows its step, and a step follows its army, until you choose otherwise.
 - To change who built models that are already logged, tap that day in the calendar, then the badge beside them.
 
 ### The calendar
 
-**Month** has one row per week, starting on Monday. Bars are planned steps, and day cells show how many models each person built. Each week compares planned hours with the hours each person has. **Year** has one bar per army with its target date marked. Tap a month to open it.
+**Month** has one row per week, starting on Monday. Bars are what you've planned: a whole step, a single unit, or a group you made. Day cells show how many models each person built. Each week compares planned hours with the hours each person has. **Year** has one bar per army with its target date marked. Tap a month to open it.
 
 - **Plan a step:** tap it in the undated list, then tap a week. The next step in that army is picked up for you, so you can lay out a whole army with a tap each. With a mouse, you can drag instead: onto a week, by the dotted edge to stretch over more weeks, or back to the undated list.
-- **Fill** lays out one army's unfinished steps in list order, inside your free hours. **Push back** brings late work to this week and moves later steps only as far as they need. Both show the new finish dates before anything is saved.
+- **Plan one unit:** open its step in the undated list and tap just that unit. If the step already has a date, tap its bar, then **Plan alone** beside the unit. The rest of the step stays where it is. **Put back** in the step undoes the split.
+- **Make your own group:** press **Plan…**, tick units from any of an army's steps and give the group a name. It then moves, stretches and fills as one. Tap its bar to change what's in it or break it up. Leave the name empty to plan each unit on its own.
+- **Fill** lays out what's left of one army in list order, inside your free hours. It keeps steps and groups whole unless you tell it to go unit by unit, which still keeps your own groups together. **Push back** brings late work to this week and moves later work only as far as it needs. Both show the new finish dates before anything is saved.
 - **Hours:** set your usual hours in **Settings**. Tap a week's heading to change that week, such as 0 when you're away.
 - **Undo** takes back your own last change on that device. It leaves alone anything someone has changed since.
 - A long step uses each week's free hours in turn. Whatever doesn't fit shows as over in its last week.
@@ -104,7 +106,7 @@ Changing the plan needs a connection. Ticks and time don't: they wait on the dev
 
 The calendar measures work in hours, because points don't say how long something takes. "~" marks an estimate, which counts only unbuilt models. The starting minutes per model are 20 for foot, 45 for a single foot model, 30 for a mount, 40 for a bike, 150 for a vehicle and 180 for a monster. Change them in **Settings**, or give a unit its own hours in its [tag](#list-format).
 
-Start the timer on a step to record real time, or add time by hand. The timer runs on the device you started it on. Once a step with time logged is finished, **Settings** shows your real minutes per model beside the estimates.
+Start the timer on a step, unit or group to record real time, or add time by hand. The timer runs on the device you started it on. Once something with time logged is finished, **Settings** shows your real minutes per model beside the estimates.
 
 To tick models you built long ago, first check **Ticks are for models I built earlier** in that army. They stay ticked but are left out of the daily history and the last 7 days.
 
@@ -120,6 +122,8 @@ To tick models you built long ago, first check **Ticks are for models I built ea
     10 Unit name | 90 | loadout or reminder
     ## 2027-03-08 to 2027-03-21 Step name @both
     1 Big kit [vehicle 5h] | 130 | loadout
+    5 Bikers [bike] {2027-03-15} | 100
+    1 Captain {2027-03-01 Weekend heroes} | 80
 
 Only the first line is required. Blank lines are ignored.
 
@@ -142,9 +146,9 @@ Write dates as year-month-day, such as `2027-03-01`.
 - **Name:** anything you like.
 - **Who:** `@Name` or `@both` at the end, if it's different from the army's builder.
 
-The calendar writes dates and names here for you, and changes nothing else in the list. Steps with no units are hidden.
+The calendar writes dates and names here for you. It never renames a unit or changes the order of the list. Steps with no units are hidden.
 
-**Units** are one per line: `count name [figure hours] @Name | points | loadout`.
+**Units** are one per line: `count name [figure hours] @Name {when group} | points | loadout`.
 
 - The count is the number of models, up to 200 per line. Without one, it's 1.
 - Points are for the whole line, not for each model.
@@ -152,6 +156,7 @@ The calendar writes dates and names here for you, and changes nothing else in th
 - The figure is `[mount]`, `[bike]`, `[vehicle]` or `[monster]`. Without one, it's a model on foot.
 - Hours are how long the whole line takes, not each model: `[monster 6h]`, or `[6h]` for models on foot. Without them, the minutes in **Settings** are used.
 - `@Name` or `@both` says who builds the unit, if it's different from its step. Hours for a shared unit are split evenly.
+- `{when group}` plans the unit apart from its step. It can hold a date or dates, written as for a step, a group name, or both. Units in the same army with the same group name are planned together. `{no date}` keeps a unit out of its step without a week. The calendar writes these for you.
 
 An army with no units sits in the waiting pile. Give it a line such as `points: 2000` to show its size.
 
@@ -159,7 +164,7 @@ An army with no units sits in the waiting pile. Give it a line such as `points: 
 
 Ticks are matched to units by name within each army. Capital letters, accents and punctuation don't matter.
 
-- You can change a unit's count, points, loadout, figure, hours, builder or step and keep its ticks.
+- You can change a unit's count, points, loadout, figure, hours, builder, week, group or step and keep its ticks.
 - A renamed unit starts again from zero. Its old ticks come back if you restore the old name.
 - If an army has two of the same unit, give them different names, such as `Rangers A` and `Rangers B`. Units with the same name are told apart only by their order, so moving one can swap their ticks.
 - **Remove** deletes an army, its ticks and its logged time for good.

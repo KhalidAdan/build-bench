@@ -75,11 +75,12 @@ async function upgrade(db) {
 }
 
 /* Reading lists. This must number units exactly as parse() in index.html does, because ticks hang off those ids.
-   A unit's "@Name" never counts towards its id, whoever it names, so changing builders can't lose ticks. */
+   A unit's "{week or group}" and "@Name" never count towards its id, whatever they say, so planning can't lose ticks. */
 const DATES = /^(\d{4}-\d\d?-\d\d?)(?:\s+to\s+(\d{4}-\d\d?-\d\d?))?\s*/i;
 const DETAIL = /^(game|start|due|points|note|builder):\s*(.*)$/i;
 // The part of a unit line before its first "|", split around "@Name". The figure can come before or after it.
-const UNIT_BY = /^(.*?\S)(\s+@)(\S[^@]*?)(\s*(?:\[[^\]]*\]\s*)*)$/;
+const UNIT_BY = /^(.*?\S)(\s+@)(\S[^@]*?)(\s*(?:(?:\[[^\]]*\]|\{[^}]*\})\s*)*)$/;
+const SLOT = /\s*\{[^}]*\}/g;
 
 function read(text) {
   const lines = text.split("\n"), steps = [], units = {}, seen = {}, rows = [];
@@ -89,7 +90,7 @@ function read(text) {
     if (!l) return;
     if (/^##/.test(l)) return void steps.push(step = { at, line: l, key: "" });
     if (/^#\s*.+$/.test(l) || (!step && DETAIL.test(l))) return;
-    const head = l.replace(/^[-*•]\s+/, "").split("|")[0].trim(), c = /^(\d+)\s*[x×]?\s+(.+)$/.exec(head);
+    const head = l.replace(/^[-*•]\s+/, "").split("|")[0].replace(SLOT, "").trim(), c = /^(\d+)\s*[x×]?\s+(.+)$/.exec(head);
     const name = (c ? c[2] : head).replace(/\s*\[[a-z]+\]/i, "").replace(/\s*\[(?:[a-z]+\s+)?\d+(?:\.\d+)?\s*h\]/i, "").replace(/\s+@\S[^@]*$/, "");
     if (!name) return;
     let id = slug(name) || "unit";
@@ -98,7 +99,7 @@ function read(text) {
     if (!step) steps.push(step = { at, line: "", key: "" });
     step.key ||= id;
     units[id] = Math.min(200, Math.max(1, c ? +c[1] : 1));
-    rows.push(at);
+    rows.push({ at, id, line: l });
   });
   return { lines, steps, units, rows };
 }
@@ -123,6 +124,16 @@ function setHeading(text, key, was, now, names) {
   return lines.join("\n");
 }
 
+// Swaps one unit's line, if only its week, group or builder is different.
+function setUnit(text, id, was, now) {
+  const { lines, rows, units } = read(text), u = rows.find((x) => x.id === id);
+  const plain = (l) => { const cut = l.indexOf("|"), head = (cut < 0 ? l : l.slice(0, cut)).replace(SLOT, "").replace(UNIT_BY, "$1$4"); return head.replace(/\s+/g, " ").trim() + (cut < 0 ? "" : l.slice(cut)) };
+  if (!u || u.line !== was || plain(was) !== plain(now)) return null;
+  lines[u.at] = lines[u.at].replace(was, () => now);
+  const next = lines.join("\n");
+  return JSON.stringify(read(next).units) === JSON.stringify(units) ? next : null;
+}
+
 function renameBuilders(text, from, to) {
   const swap = (n) => { const i = from.findIndex((x) => x && x.toLowerCase() === n.trim().toLowerCase()); return i < 0 ? n : to[i] };
   const { lines, steps, rows } = read(text), top = steps.length ? steps[0].at : lines.length;
@@ -131,7 +142,7 @@ function renameBuilders(text, from, to) {
     const m = s.line && owner(s.line, from);
     if (m) lines[s.at] = lines[s.at].replace(s.line, () => s.line.slice(0, m.index) + m[0].replace(m[1], () => swap(m[1])));
   }
-  for (const at of rows) {
+  for (const { at } of rows) {
     const cut = lines[at].indexOf("|"), head = cut < 0 ? lines[at] : lines[at].slice(0, cut), m = UNIT_BY.exec(head);
     if (m) lines[at] = m[1] + m[2] + swap(m[3]) + m[4] + lines[at].slice(head.length);
   }
@@ -223,21 +234,21 @@ async function tick(db, b) {
   return json({ ok: true, done: out.at(-1).results[0].done });
 }
 
-// Changes step headings, all of them or none. Each change names the heading the device last saw.
+// Changes step headings and unit lines, all of them or none. Each change gives the line the device last saw.
 // Undo passes skip, so steps someone else has moved since are left alone and the rest go back.
 async function changeSteps(db, b) {
-  const changes = Array.isArray(b.changes) ? b.changes.slice(0, 400) : [];
-  if (!changes.length || changes.some((c) => [c.was, c.now].some((l) => typeof l !== "string" || l.length > 300 || /[\r\n]/.test(l) || (l && !l.startsWith("##"))))) return json({ error: "Bad change" }, 400);
+  const changes = Array.isArray(b.changes) ? b.changes : [];
+  if (!changes.length || changes.length > 2000 || changes.some((c) => [c.was, c.now].some((l) => typeof l !== "string" || l.length > 1000 || /[\r\n]/.test(l) || (c.unit === undefined ? l && !l.startsWith("##") : !l || l.startsWith("#"))))) return json({ error: "Bad change" }, 400);
   for (let go = 0; go < 4; go++) {
     const rows = (await db.prepare("SELECT id, text FROM armies").all()).results, before = new Map(rows.map((r) => [r.id, r.text])), after = new Map();
     const set = JSON.parse((await db.prepare("SELECT value FROM meta WHERE key = 'settings'").first()).value), skipped = [];
     for (const c of changes) {
-      const t = after.get(c.army) ?? before.get(c.army), next = t === undefined ? null : setHeading(t, c.key, c.was, c.now, [set.name1, set.name2]);
+      const t = after.get(c.army) ?? before.get(c.army), next = t === undefined ? null : c.unit !== undefined ? setUnit(t, c.unit, c.was, c.now) : setHeading(t, c.key, c.was, c.now, [set.name1, set.name2]);
       if (next !== null) after.set(c.army, next);
-      else if (b.skip) skipped.push(c.key);
-      else return moved("That step changed on another device.");
+      else if (b.skip) skipped.push(c.unit ?? c.key);
+      else return moved("That changed on another device.");
     }
-    if (!after.size) return moved("Those steps have changed since.");
+    if (!after.size) return moved("That's changed since.");
     if (await commit(db, [...after].flatMap(([id, t]) => [sameArmy(db, id, before.get(id)), db.prepare("UPDATE armies SET text = ? WHERE id = ?").bind(t, id)]))) return json({ ok: true, skipped });
   }
   return moved();

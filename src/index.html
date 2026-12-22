@@ -194,7 +194,7 @@ button:disabled{cursor:default;opacity:.5}
 .tools{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:12px}
 .tools h1{font-size:30px;min-width:6.6em;text-align:center}
 .mv,.do{display:flex;gap:6px;align-items:center}.mv button[data-by]{width:44px;padding:0;font-size:24px;line-height:1}
-.do{margin-left:auto}
+.do{margin-left:auto}.do button{padding-inline:12px}
 .seg .pb{margin-right:2px}
 .note{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 6px 6px 14px;margin-bottom:12px}
 .note>span{flex:1 1 200px}.note.bad{border-color:var(--red)}.note.bad b{color:var(--red)}
@@ -240,6 +240,8 @@ summary{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;
 summary b{font-weight:500;flex:1}summary::before{content:"";width:7px;height:7px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}details[open]>summary::before{transform:rotate(45deg)}
 .un{display:flex;gap:8px;align-items:center;width:100%;margin-bottom:5px;padding:4px 10px;text-align:left;white-space:normal;line-height:1.25;background:var(--bg);user-select:none}
 .un>span:nth-child(2){flex:1}.un b{font-weight:600}.un[aria-pressed=true]{border:2px solid var(--green)}
+.unr{display:flex;gap:5px}.unr .un{flex:1;min-width:0}.unr>button:last-child{width:44px;padding:0;margin-bottom:5px;flex:none}.unr>button:last-child::before{content:"";display:inline-block;width:7px;height:7px;border:solid var(--soft);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.unr>[aria-expanded=true]::before{transform:translateY(2px) rotate(225deg)!important}
+.parts{padding-left:14px;border-left:2px solid var(--line);margin:0 0 8px 6px}
 .fin{padding:6px 0;line-height:1.35}.fin>*{display:block}.fin .pb{display:inline-block}.fin b{font-weight:500}.fin .soft{font-size:15px}.fin+.fin{border-top:1px solid var(--line)}
 .fin button.link{min-height:28px}
 .fin.big b{font-weight:600}
@@ -263,15 +265,19 @@ summary b{font-weight:500;flex:1}summary::before{content:"";width:7px;height:7px
 .preview{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;display:grid;gap:4px}
 .moves{list-style:none;margin:6px 0 0;padding:0}.moves li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.moves li>span:nth-child(2){flex:1 1 190px}.moves b{font-weight:500}
 .line{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.line>span{flex:1}.line b{font-weight:600}.line>span b{font-weight:500}
+.picks{margin-top:8px}.pk{border-top:1px solid var(--line);padding:4px 0}.picks .tick{min-height:42px;line-height:1.25}.picks .tick>span:nth-of-type(1){flex:1}.picks .tick .small{margin:0!important;text-align:right;flex:0 1 auto}.pk .all .tick{font-weight:600}.pk .all .small{font-weight:400}.pk .all~.tick{padding-left:30px}
+.stick{position:sticky;bottom:-20px;background:var(--panel);border-top:1px solid var(--line);margin:6px 0 -20px;padding-block:4px 20px;z-index:1}.stick .row{margin-top:6px}.stick .err:empty{display:none}.gname{grid-column:1/-1}
+.unit h3 em{font-style:normal;font-weight:600;font-size:15px;color:var(--green);margin-left:10px}.unit p .link{min-height:32px;color:inherit;font-size:inherit}
 .pick{display:grid;gap:10px;margin-top:14px}.pick button{min-height:56px;font-size:19px;font-weight:600}.pick [aria-pressed=true]{border:2px solid var(--green)}
 #toast{z-index:30;max-width:calc(100vw - 24px)}#toast.plain{padding:12px 16px}#toast button{padding:0 10px}#toast span{padding-block:4px}
 @media(max-width:960px){.cgrid{grid-template-columns:minmax(0,1fr)}.do{margin-left:0}}
 @media(max-width:560px){
   #tabs{order:4;width:100%}#tabs button{flex:1}
   .tools{gap:8px}.tools .seg{flex:1 1 40%}.tools .nm{display:none}.tools .mv{order:-1}.tools .seg button{flex:1;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
-  .tools h1{font-size:27px;min-width:0;flex:1}.mv{width:100%}.do{width:100%}.do button{flex:1;padding:0 6px}
+  .tools h1{font-size:27px;min-width:0;flex:1}.mv{width:100%}.do{width:100%}.do button{flex:1 1 auto;padding:0 6px}
   .wh{padding:6px 8px}.caps{width:100%;gap:2px 14px}.cap{font-size:15px}.meter{width:34px}
   .d{padding:3px 4px;font-size:14px;min-height:46px}.dow span{padding-left:4px}.tasks{padding-inline:6px}.task{padding-inline:8px}
+  .unit p .link{min-height:42px;margin-block:-6px}
   .ms .wide{display:none}.ms .slim{display:inline}.ms button{padding-left:0;text-align:center}
   .wn{width:100%}.here{margin-left:auto}.wk.quiet .wn,.wk.quiet .caps{width:auto}
   .tn{white-space:normal;line-height:1.25;font-size:15px}.tl{display:block}
@@ -317,8 +323,17 @@ const badge = p => `<i class="pb p${p}" title="${esc(nameOf(p))}">${esc(initial(
 const badges = own => `<span class="pbs" aria-label="${esc(own.map(nameOf).join(" and "))}">${own.map(badge).join("")}</span>`;
 const whoIs = n => { n = (n || "").trim().toLowerCase(); return n === "both" ? BOTH : n && n === cfg.name1.toLowerCase() ? [1] : n && n === cfg.name2.toLowerCase() ? [2] : null };
 
-/* The list format: # army, key: value, ## [date [to date]] step [@Name], "10 Unit [vehicle 6h] [@Name] | points | loadout".
+/* The list format: # army, key: value, ## [date [to date]] step [@Name], "10 Unit [vehicle 6h] [@Name] [{when group}] | points | loadout".
    read() in worker.js must number units the same way, because ticks hang off these ids. */
+const WHEN = /^(\d{4}-\d\d?-\d\d?)(?:\s+to\s+(\d{4}-\d\d?-\d\d?))?\s*/i, SLOT = /\s*\{[^}]*\}/g;
+const dates = d => { const date = d ? day(d[1]) : null; return { date, end: d?.[2] ? Math.max(date, day(d[2])) : date } };
+/* A unit's own place in the plan, if it doesn't go with its step: {date}, {date group}, {group} or {no date} */
+function slotOf(head) {
+  const t = /\{([^}]*)\}/.exec(head)?.[1].trim().replace(/\s+/g, " ");
+  if (!t) return null;
+  const d = WHEN.exec(t);
+  return { ...dates(d), group: t.slice(d ? d[0].length : 0).replace(/^no date$/i, "") };
+}
 function parse(text) {
   const a = { name: "", steps: [], n: 0, pts: 0 }, seen = {}, lines = text.split("\n");
   let step;
@@ -327,15 +342,14 @@ function parse(text) {
     let m;
     if (!l) return;
     if (m = /^##\s*(.*)$/.exec(l)) {
-      const d = /^(\d{4}-\d\d?-\d\d?)(?:\s+to\s+(\d{4}-\d\d?-\d\d?))?\s*/i.exec(m[1]);
+      const d = WHEN.exec(m[1]);
       let title = d ? m[1].slice(d[0].length) : m[1], w = /(?:^|\s)@(\S[^@]*)$/.exec(title), who = w && whoIs(w[1]);
       if (who) title = title.slice(0, w.index);
-      const date = d ? day(d[1]) : null;
-      a.steps.push(step = { at, line: l, date, end: d?.[2] ? Math.max(date, day(d[2])) : date, when: d ? d[0].trim() : "", title: title.trim(), who, by: who ? "@" + w[1] : "", units: [] });
+      a.steps.push(step = { kind: "step", at, line: l, ...dates(d), when: d ? d[0].trim() : "", title: title.trim(), who, by: who ? "@" + w[1] : "", units: [] });
     } else if (m = /^#\s*(.+)$/.exec(l)) a.name ||= m[1];
     else if (!step && (m = /^(game|start|due|points|note|builder):\s*(.*)$/i.exec(l))) a[m[1].toLowerCase()] = m[2];
     else {
-      const [head, pts, ...note] = l.replace(/^[-*•]\s+/, "").split("|").map(s => s.trim());
+      const [first, pts, ...note] = l.replace(/^[-*•]\s+/, "").split("|").map(s => s.trim()), head = first.replace(SLOT, "").trim();
       const c = /^(\d+)\s*[x×]?\s+(.+)$/.exec(head), k = /\[(mount|bike|vehicle|monster)(?:\s+[\d.]+\s*h)?\]/i.exec(head), h = /\[(?:[a-z]+\s+)?(\d+(?:\.\d+)?)\s*h\]/i.exec(head);
       const full = (c ? c[2] : head).replace(/\s*\[[a-z]+\]/i, "").replace(/\s*\[(?:[a-z]+\s+)?\d+(?:\.\d+)?\s*h\]/i, ""), name = full.replace(/\s+@\S[^@]*$/, "");
       if (!name) return;
@@ -344,28 +358,49 @@ function parse(text) {
       let id = slug(name) || "unit";
       seen[id] = (seen[id] || 0) + 1;
       if (seen[id] > 1) id += "-" + seen[id];
-      if (!step) a.steps.push(step = { at, line: "", date: null, end: null, when: "", title: "", who: null, by: "", units: [] });
-      const u = { id, at, by, who: whose, name: whose ? name : full, n: Math.min(200, Math.max(1, c ? +c[1] : 1)), kind: k ? k[1].toLowerCase() : "foot", hours: h ? +h[1] : null, pts: parseFloat((pts || "").replace(/,/g, "")) || 0, note: note.join(" | ") };
+      if (!step) a.steps.push(step = { kind: "step", at, line: "", date: null, end: null, when: "", title: "", who: null, by: "", units: [] });
+      const u = { id, at, line: l, step, own: slotOf(first), by, who: whose, name: whose ? name : full, n: Math.min(200, Math.max(1, c ? +c[1] : 1)), kind: k ? k[1].toLowerCase() : "foot", hours: h ? +h[1] : null, pts: parseFloat((pts || "").replace(/,/g, "")) || 0, note: note.join(" | ") };
       step.units.push(u); a.n += u.n; a.pts += u.pts;
     }
   });
   a.top = a.steps[0]?.at ?? lines.length;
   a.steps = a.steps.filter(s => s.units.length);
   for (const s of a.steps) s.key = s.units[0].id;
+  a.parts = partsOf(a);
   if (!a.n) a.pts = parseFloat((a.points || "").replace(/,/g, "")) || 0;
   a.start = day(a.start); a.due = day(a.due); a.who = whoIs(a.builder);
   return a;
 }
+/* What the calendar plans, in list order. A part is a step with whatever still goes with it, one unit on its own, or a group made
+   on the site from any of the army's units. All three have a step's shape, and "u:" or "g:" starts the key of the last two. */
+const solo = (u, p) => ({ kind: "unit", key: "u:" + u.id, title: u.name, units: [u], date: p.date, end: p.end, who: u.who, by: u.by, pos: u.at });
+const groupKey = name => "g:" + (slug(name) || "group");
+function partsOf(a) {
+  const out = [], groups = {};
+  for (const s of a.steps) {
+    const rest = s.units.filter(u => !u.own);
+    if (rest.length) out.push({ ...s, units: rest, pos: rest[0].at });
+    for (const u of s.units) if (u.own) {
+      const { group, date, end } = u.own, key = groupKey(group), g = group && groups[key];
+      if (!group) out.push(solo(u, u.own));
+      else if (!g) out.push(groups[key] = { kind: "group", key, title: group, units: [u], date, end, who: null, by: "", pos: u.at });
+      else { g.units.push(u); if (date !== null) { g.date = Math.min(g.date ?? date, date); g.end = Math.max(g.end ?? end, end) } }
+    }
+  }
+  return out.sort((x, y) => x.pos - y.pos);
+}
+const partOf = (a, u) => a.parts.find(p => p.units.includes(u));
 const stepName = s => s.title || (s.units.length > 1 ? `${s.units[0].name} +${s.units.length - 1}` : s.units[0].name);
 /* Whose a unit is: its own @Name, else the step's, else the army's, else both. A step belongs to whoever still has something to build in it. */
-const stepWho = (a, s) => s.who || a.who || BOTH, unitWho = (a, s, u) => u.who || stepWho(a, s);
+const stepWho = (a, s) => s.who || a.who || BOTH, unitWho = (a, s, u) => u.who || stepWho(a, u.step);
 const owners = (a, s) => { const todo = s.units.filter(u => get(a, u) < u.n), l = (todo.length ? todo : s.units).map(u => unitWho(a, s, u)); return BOTH.filter(p => l.some(o => o.includes(p))) };
 const byName = v => v === "both" ? "@both" : v ? "@" + nameOf(+v) : "";
 const byValue = w => w ? w.length > 1 ? "both" : String(w[0]) : "";
 const from = s => s.date === null ? null : monday(s.date), to = s => s.date === null ? null : monday(s.end);
 const whenText = s => s.date === null ? "" : from(s) === to(s) ? `Week of ${short(s.date)}` : `${short(from(s))} to ${short(to(s) + 6)}`;
+const span = (f, t) => f === null ? "" : iso(f) + (t > f ? ` to ${iso(t + 6)}` : "");
 function heading(s, c) {
-  const when = "from" in c ? c.from === null ? "" : iso(c.from) + (c.to > c.from ? ` to ${iso(c.to + 6)}` : "") : s.when;
+  const when = "from" in c ? span(c.from, c.to) : s.when;
   return ["##", when, s.title, "by" in c ? c.by : s.by].filter(Boolean).join(" ");
 }
 function swapHeading(text, key, was, now) {
@@ -374,12 +409,23 @@ function swapHeading(text, key, was, now) {
   if (!was) lines.splice(s.at, 0, now); else if (!now) lines.splice(s.at, 1); else lines[s.at] = lines[s.at].replace(was, () => now);
   return lines.join("\n");
 }
-/* Puts "@Name" at the end of a unit's name, swaps it or takes it off. The rest of the line stays exactly as it was. */
+/* A unit's line with "@Name" or "{when group}" put on, swapped or taken off. The rest of the line stays exactly as it was. */
+const headOf = l => { const cut = l.indexOf("|"); return cut < 0 ? l : l.slice(0, cut) };
+const addTo = (head, more) => more ? head.replace(/\s*$/, end => " " + more + end) : head;
+const byLine = (l, was, now) => { const head = headOf(l), bare = was ? head.replace(/^(.*?\S)\s+@\S[^@]*?(\s*(?:(?:\[[^\]]*\]|\{[^}]*\})\s*)*)$/, "$1$2") : head; return addTo(bare, now) + l.slice(head.length) };
+const slotLine = (l, slot) => { const head = headOf(l), end = /\s*$/.exec(head)[0]; return addTo(head.replace(SLOT, "").trimEnd() + end, slot) + l.slice(head.length) };
+const slotText = (f, t, group) => `{${[span(f, t), group].filter(Boolean).join(" ") || "no date"}}`;
+const unitOf = (a, id) => a?.steps.flatMap(s => s.units).find(u => u.id === id);
+function swapLine(text, id, was, now) {
+  const u = unitOf(parse(text), id), lines = text.split("\n");
+  if (!u || u.line !== was) return null;
+  lines[u.at] = lines[u.at].replace(was, () => now);
+  return lines.join("\n");
+}
 function swapUnit(text, id, was, now) {
-  const u = parse(text).steps.flatMap(s => s.units).find(u => u.id === id), lines = text.split("\n");
+  const u = unitOf(parse(text), id), lines = text.split("\n");
   if (!u || u.by !== was) return null;
-  const l = lines[u.at], cut = l.indexOf("|"), head = cut < 0 ? l : l.slice(0, cut), bare = was ? head.replace(/^(.*?\S)\s+@\S[^@]*?(\s*(?:\[[^\]]*\]\s*)*)$/, "$1$2") : head;
-  lines[u.at] = (now ? bare.replace(/\s*$/, end => " " + now + end) : bare) + l.slice(head.length);
+  lines[u.at] = byLine(lines[u.at], was, now);
   return lines.join("\n");
 }
 function setDetail(a, field, value) {
@@ -401,7 +447,13 @@ const gameOf = a => (a.game || "").trim(), sameGame = (a, b) => gameOf(a).toLowe
 const byGame = list => list.reduce((g, a) => { const x = g.find(x => sameGame(x[0], a)); x ? x.push(a) : g.push([a]); return g }, []).sort((x, y) => !gameOf(x[0]) - !gameOf(y[0]));
 const isDone = (a, s) => s.units.every(u => get(a, u) === u.n);
 const current = () => armies.find(a => a.id === sel) || armies.find(a => a.n && built(a).n < a.n) || armies[0];
-const armyOf = id => armies.find(a => a.id === id), find = (id, key) => { const a = armyOf(id), s = a?.steps.find(s => s.key === key); return s ? [a, s] : [] };
+const armyOf = id => armies.find(a => a.id === id);
+/* Any one unit can be asked for by "u:" and its id. If it still goes with a step or group, it comes back loose, ready to be planned alone. */
+const loosen = (u, home) => ({ ...solo(u, home), loose: true, home });
+function find(id, key = "") {
+  const a = armyOf(id), u = key.startsWith("u:") && unitOf(a, key.slice(2)), s = a?.parts.find(s => s.key === key) || (u && loosen(u, partOf(a, u)));
+  return s ? [a, s] : [];
+}
 
 /* Hours. Everything is in minutes until it's shown, and "~" marks an estimate. */
 const each = u => u.hours !== null ? u.hours * 60 / u.n : cfg[u.kind === "foot" ? u.n === 1 ? "hero" : "foot" : u.kind];
@@ -418,9 +470,9 @@ const sum = rows => rows.reduce((t, r) => t + r.minutes, 0);
 /* What was built on which day: { day, who, army, unit, n } */
 const builds = () => [...history, ...queue.filter(q => q.path === "/ticks" && q.delta > 0 && !q.undo && !q.earlier).map(q => ({ ...q, day: day(q.day), n: q.delta }))];
 
-/* Build next: this person's earliest planned unfinished step, or list order if nothing is planned */
+/* Build next: this person's earliest planned unfinished part, or list order if nothing is planned */
 function nextStep(a) {
-  const mine = a.steps.filter(s => !isDone(a, s) && (!me || owners(a, s).includes(me)));
+  const mine = a.parts.filter(s => !isDone(a, s) && (!me || owners(a, s).includes(me)));
   return mine.filter(s => s.date !== null).sort((x, y) => from(x) - from(y) || to(x) - to(y))[0] || mine[0];
 }
 
@@ -500,14 +552,14 @@ const enqueue = q => { editQueue(list => [...list, { op: crypto.randomUUID(), ..
 function tick(a, u, n) {
   if (!me) return askWho(() => tick(a, u, n));
   n = Math.max(0, Math.min(u.n, n));
-  const was = get(a, u), step = a.steps.find(s => s.units.includes(u)), before = isDone(a, step), op = crypto.randomUUID();
+  const was = get(a, u), step = partOf(a, u), before = isDone(a, step), op = crypto.randomUUID();
   if (n === was) return;
   fresh = n > was ? `${u.id}:${was}:${n}` : "";
   enqueue({ path: "/ticks", op, army: a.id, unit: u.id, delta: n - was, who: me, day: iso(today()), ...(earlierMode && n > was ? { earlier: true } : {}) });
   render();
   const undo = ["Undo", () => { enqueue({ path: "/ticks", army: a.id, unit: u.id, delta: was - n, undo: op, who: me }); render() }];
   const old = n > was && !earlierMode ? [["Built earlier", () => markEarlier({ op }, true)]] : [];
-  if (!before && isDone(a, step)) { const nx = nextStep(armyOf(a.id)); toast(nx ? `Step done. Next: ${nx.units[0].name}` : built(a).n === a.n ? `${a.name} is fully built!` : "Step done.", ...old, undo) }
+  if (!before && isDone(a, step)) { const nx = nextStep(armyOf(a.id)); toast(nx ? `${stepName(step)} done. Next: ${nx.units.find(u => get(a, u) < u.n).name}` : built(a).n === a.n ? `${a.name} is fully built!` : `${stepName(step)} done.`, ...old, undo) }
   else toast(`${u.name}: ${n} of ${u.n}`, ...old, undo);
 }
 /* Keeps the tick but takes it out of the daily history. The tick has to reach the site first. */
@@ -558,19 +610,23 @@ async function undoLast() {
   if (!u) return;
   keep.set("bench-undo", list.filter((_, j) => j !== i));
   const r = u.changes ? await changeSteps(null, u.changes, true) : u.detail ? await changeDetail(null, ...u.detail) : u.unit ? await changeUnit(null, ...u.unit) : u.credit ? await credit(null, ...u.credit) : u.week ? await setWeek(null, ...u.week) : await setConfig(null, ...u.config);
-  if (r) toast(r.skipped?.length ? `Undone, except ${many(r.skipped.length, "step")} changed since` : `Undone: ${u.label}`);
+  if (r) toast(r.skipped?.length ? `Undone, except ${r.skipped.length} changed since` : `Undone: ${u.label}`);
   render();
 }
 function changeSteps(label, changes, skip) {
   changes = changes.filter(c => c.was !== c.now);
   if (!changes.length) return;
-  return save(() => { for (const c of changes) { const t = swapHeading(armyOf(c.army)?.text || "", c.key, c.was, c.now); if (t !== null) retext(c.army, t) } },
+  return save(() => { for (const c of changes) { const t = (c.unit === undefined ? swapHeading : swapLine)(armyOf(c.army)?.text || "", c.unit ?? c.key, c.was, c.now); if (t !== null) retext(c.army, t) } },
     () => post("/steps", { changes, skip })).then(r => {
     if (r && label) { addUndo({ label, changes: changes.map(c => ({ ...c, was: c.now, now: c.was })) }); toast(label, ["Undo", undoLast]); render() }
     return r;
   });
 }
 const newHeading = (a, s, c) => ({ army: a.id, key: s.key, was: s.line, now: heading(s, c) });
+const newLine = (a, u, now) => ({ army: a.id, unit: u.id, was: u.line, now });
+const newSlot = (a, u, slot) => newLine(a, u, slotLine(u.line, slot));
+/* The edits that move a part: a step's heading, or the line of each unit in it */
+const movePart = (a, s, f, t) => s.kind === "step" ? [newHeading(a, s, { from: f, to: t })] : s.units.map(u => newSlot(a, u, slotText(f, t, s.kind === "group" ? s.title : "")));
 function changeDetail(label, id, field, now, was) {
   const a = armyOf(id), cur = a ? (new RegExp(`^\\s*${field}:\\s*(.*?)\\s*$`, "im").exec(a.text.split("\n").slice(0, a.top).join("\n"))?.[1] || "") : null;
   if (cur === null || (was !== undefined && was !== cur)) { toast("That's changed since, so it was left alone."); return }
@@ -613,8 +669,8 @@ const thisWeek = () => monday(today());
 const avail = (p, w) => (weeks[p + ":" + w] ?? cfg["hours" + p]) * 60;
 /* What's left in a step for each person, in minutes. A unit that belongs to both is split evenly. */
 function need(a, s) { const t = { 1: 0, 2: 0 }; for (const u of s.units) { const o = unitWho(a, s, u), m = left(a, [u]); for (const p of o) t[p] += m / o.length } return t }
-/* Unfinished steps with dates, in the order they come up */
-const planned = (list = armies) => list.flatMap(a => a.steps.flatMap((s, i) => s.date === null || isDone(a, s) ? [] : [{ a, s, i, from: from(s), to: to(s), own: owners(a, s), left: left(a, s.units), need: need(a, s) }]));
+/* Unfinished parts with dates, in list order */
+const planned = (list = armies) => list.flatMap(a => a.parts.flatMap((s, i) => s.date === null || isDone(a, s) ? [] : [{ a, s, i, from: from(s), to: to(s), own: owners(a, s), left: left(a, s.units), need: need(a, s) }]));
 const soonest = (x, y) => x.from - y.from || armies.indexOf(x.a) - armies.indexOf(y.a) || x.i - y.i;
 const free = (load, p, w) => Math.max(0, avail(p, w) - (load[p].get(w) || 0));
 const put = (load, p, w, m) => load[p].set(w, (load[p].get(w) || 0) + m);
@@ -643,10 +699,11 @@ function place(load, { own, need }, w, split) {
   }
   return null;
 }
-/* Fill: one army's unfinished steps, in list order, around everything else that's planned */
-function fill(a, start, keepDated, split) {
-  const mine = a.steps.map((s, i) => ({ a, s, i, own: owners(a, s), left: left(a, s.units), need: need(a, s) })).filter(x => !isDone(a, x.s) && !(keepDated && x.s.date !== null));
-  const moving = new Set(mine.map(x => x.s)), load = loads(planned().filter(x => !moving.has(x.s))), at = { 1: start, 2: start }, out = [];
+/* Fill: one army's unfinished parts, in list order, around everything else that's planned. It can take steps apart and go unit by unit. */
+const unitsIn = list => new Set(list.flatMap(x => x.s.units)), has = (set, s) => s.units.some(u => set.has(u));
+function fill(a, start, keepDated, split, apart) {
+  const mine = a.parts.flatMap(s => apart && s.kind === "step" && s.units.length > 1 ? s.units.map(u => loosen(u, s)) : [s]).map((s, i) => ({ a, s, i, own: owners(a, s), left: left(a, s.units), need: need(a, s) })).filter(x => !isDone(a, x.s) && !(keepDated && x.s.date !== null));
+  const moving = unitsIn(mine), load = loads(planned().filter(x => !has(moving, x.s))), at = { 1: start, 2: start }, out = [];
   for (const x of mine) {
     const spot = place(load, x, Math.max(...x.own.map(p => at[p])), split);
     if (!spot) return { stuck: x };
@@ -656,12 +713,12 @@ function fill(a, start, keepDated, split) {
   return { moves: out };
 }
 /* The fewest usual hours a week that would finish this fill by the target, found by trying them */
-function hoursNeeded(a, start, keepDated, split) {
+function hoursNeeded(a, start, keepDated, split, apart) {
   const real = cfg, own = [...new Set(a.steps.filter(s => !isDone(a, s)).flatMap(s => owners(a, s)))];
   try {
     for (let h = 0.5; h <= 60; h += 0.5) {
       cfg = { ...real, ...Object.fromEntries(own.map(p => ["hours" + p, h])) };
-      const r = fill(a, start, keepDated, split);
+      const r = fill(a, start, keepDated, split, apart);
       if (r.moves?.length && finishOf(a, withMoves(r.moves)) <= a.due) return { h, own };
     }
   } finally { cfg = real }
@@ -691,10 +748,21 @@ function pushBack(only) {
   }
   return { moves };
 }
-/* The plan as it would be with some steps moved */
-const withMoves = moves => { const m = new Map(moves.map(x => [x.s, x])); return [...planned().filter(x => !m.has(x.s)), ...moves] };
+/* The plan as it would be with some parts moved */
+const withMoves = moves => { const m = unitsIn(moves); return [...planned().filter(x => !has(m, x.s)), ...moves] };
+/* Moves as list edits. A step's units that all land together stay a step, and ones that don't move are left with it. */
+function toChanges(moves) {
+  const out = [], apart = new Map();
+  for (const x of moves) if (x.s.loose) apart.set(x.s.home, [...(apart.get(x.s.home) || []), x]); else out.push(...movePart(x.a, x.s, x.from, x.to));
+  for (const [home, l] of apart) {
+    const { a, from: f, to: t } = l[0], all = home.units.filter(u => get(a, u) < u.n).length === l.length;
+    if (home.kind === "step" && all && l.every(x => x.from === f && x.to === t)) out.push(...movePart(a, home, f, t));
+    else for (const x of l) if (x.from !== from(x.s) || x.to !== to(x.s)) out.push(...movePart(a, x.s, x.from, x.to));
+  }
+  return out.filter(c => c.was !== c.now);
+}
 const finishOf = (a, items = planned()) => { const mine = items.filter(x => x.a.id === a.id); return mine.length ? Math.max(...mine.map(x => x.to)) + 6 : null };
-const undated = a => a.steps.filter(s => s.date === null && !isDone(a, s)).length;
+const undated = (a, moves = []) => { const m = unitsIn(moves); return a.parts.filter(s => s.date === null && s.units.some(u => get(a, u) < u.n && !m.has(u))).length };
 function against(end, due) {
   if (due === null || end === null) return "";
   const d = end - due, w = Math.ceil(d / 7), e = Math.floor(-d / 7);
@@ -716,10 +784,10 @@ function backlog() {
   for (const a of armies) for (const s of a.steps) { const m = need(a, s); for (const p of BOTH) t[p] += m[p] }
   return BOTH.map(p => ({ p, left: t[p], end: !t[p] ? null : cfg["hours" + p] ? thisWeek() + 7 * (Math.ceil(t[p] / 60 / cfg["hours" + p] - 1e-9) - 1) + 6 : Infinity }));
 }
-/* Real minutes per model, from finished steps with time logged. A mixed step's time is shared out by estimate. */
+/* Real minutes per model, from finished parts with time logged. Time on mixed units is shared out by estimate. */
 function timings() {
   const out = {};
-  for (const a of armies) for (const s of a.steps) {
+  for (const a of armies) for (const s of a.parts) {
     const t = sum(spent(a, s));
     if (!t || !isDone(a, s)) continue;
     const e = s.units.reduce((x, u) => x + u.n * each(u), 0);
@@ -739,7 +807,7 @@ function pace(a, b) {
     out.push(later ? `From ${short(a.start)}, ${per} gets it done by ${short(a.due)}.` : `${per} gets it done by ${short(a.due)}.`);
   } else if (a.due !== null) out.push(`The target was ${short(a.due)}.`);
   const end = finishOf(a, items), none = undated(a);
-  if (end !== null) out.push(`The plan finishes ${short(end)}${a.due !== null ? `, ${against(end, a.due)}` : ""}${none ? `, with ${many(none, "step")} still to date` : ""}.`);
+  if (end !== null) out.push(`The plan finishes ${short(end)}${a.due !== null ? `, ${against(end, a.due)}` : ""}${none ? `, with ${none} still to date` : ""}.`);
   const week = builds().reduce((t, h) => h.army === a.id && h.day > now - 7 && h.day <= now ? t + h.n : t, 0);
   if (week > 0) out.push(`${num(week)} built in the last 7 days.`);
   return out.join(" ");
@@ -749,34 +817,43 @@ const whoOptions = (v, none) => `${none ? `<option value="" ${v ? "" : "selected
 const names = own => own.length > 1 ? "Both" : nameOf(own[0]);
 const picker = (own, of, attrs, options, text = "") => `<label class="by" title="Change who builds ${esc(of)}">${badges(own)}${text ? `<span>${esc(text)}</span>` : ""}<select ${attrs} aria-label="Builder of ${esc(of)}">${options}</select></label>`;
 const stepPicker = (a, s) => picker(owners(a, s), stepName(s), `data-by-step="${s.key}"`, whoOptions(byValue(s.who), `Same as the army (${names(a.who || BOTH)})`), owners(a, s).length > 1 && s.units.some(u => unitWho(a, s, u).length < 2) ? "Mixed" : names(owners(a, s)));
-const unitPicker = (a, s, u) => picker(unitWho(a, s, u), u.name, `data-by-unit="${u.id}"`, whoOptions(byValue(u.who), `Same as the step (${names(stepWho(a, s))})`));
+const unitPicker = (a, s, u) => picker(unitWho(a, s, u), u.name, `data-by-unit="${u.id}"`, whoOptions(byValue(u.who), `Same as the step (${names(stepWho(a, u.step))})`));
 /* Before the two names exist there's nobody to choose, so ask for them first, then carry on */
 function chooseBy(id, d, v) {
   const a = armyOf(id);
   if (!cfg.name1 || !cfg.name2) { const again = { ...d }; render(); return askWho(() => chooseBy(id, again, v)) }
   if (d.byArmy !== undefined) return changeDetail(`${a.name}: ${v === "both" ? "both of you" : nameOf(+v)}`, id, "builder", v === "both" ? "" : nameOf(+v));
   const s = a.steps.find(s => d.byStep !== undefined ? s.key === d.byStep : s.units.some(u => u.id === d.byUnit)), u = s?.units.find(u => u.id === d.byUnit);
+  if (d.byPart !== undefined) {
+    const [, p] = find(id, d.byPart);
+    return p && changeSteps(`${stepName(p)}: ${v === "both" ? "both of you" : v ? nameOf(+v) : "same as each step"}`, p.units.map(u => newLine(a, u, byLine(u.line, u.by, byName(v)))));
+  }
   if (!s) return;
   const say = (n, up) => `${n}: ${v === "both" ? "both of you" : v ? nameOf(+v) : "same as the " + up}`;
   return u ? changeUnit(say(u.name, "step"), id, u.id, u.by, byName(v)) : changeSteps(say(stepName(s), "army"), [newHeading(a, s, { by: byName(v) })]);
 }
-function unitHTML(a, u, s) {
+/* Where a unit is in the plan, when that isn't simply its step's week. On an unlocked device it opens the unit's own planning. */
+function unitPlan(a, u) {
+  const p = u.own && partOf(a, u), when = p && (whenText(p) || "No date yet"), text = p ? p.kind === "group" ? `In ${p.title}, ${when[0].toLowerCase() + when.slice(1)}` : when : canEdit && u.step.units.length > 1 ? "Plan on its own" : "";
+  return !text || get(a, u) === u.n ? "" : canEdit ? `<button class="link" data-act="step" data-army="${a.id}" data-key="u:${u.id}" aria-label="${esc(u.name)}: ${esc(text)}">${esc(text)}</button>` : esc(text);
+}
+function unitHTML(a, u, s, next) {
   const d = get(a, u), off = canEdit ? "" : "disabled", [fu, f0, f1] = fresh.split(":");
   const figs = Array.from({ length: u.n }, (_, i) => `<button class="m${u.kind === "foot" ? "" : " wide"}${i < d ? " on" : ""}${fu === u.id && i >= +f0 && i < +f1 ? " new" : ""}" data-u="${u.id}" data-i="${i}" tabindex="-1" ${off} aria-label="Model ${i + 1} of ${u.n}, ${i < d ? "built" : "not built"}"><svg aria-hidden="true"><use href="#${u.kind}"/></svg></button>`).join("");
-  return `<div class="unit"><div class="who"><h3>${esc(u.name)}</h3>
+  return `<div class="unit" id="u-${u.id}"><div class="who"><h3>${esc(u.name)}${next && d < u.n ? "<em>Build next</em>" : ""}</h3>
     <div class="step">${canEdit ? `${s.units.length > 1 || u.by ? unitPicker(a, s, u) : ""}<button data-u="${u.id}" data-by="-1" aria-label="One fewer ${esc(u.name)}" ${d ? "" : "disabled"}>−</button>` : ""}<output>${d}/${u.n}</output>${canEdit ? `<button data-u="${u.id}" data-by="1" aria-label="One more ${esc(u.name)} built" ${d < u.n ? "" : "disabled"}>+</button>` : ""}</div>
-    <p>${[!canEdit && u.who ? `${badges(u.who)} ${esc(names(u.who))}` : "", u.pts ? `${num(u.pts)} pts` : "", d < u.n ? `${est(left(a, [u]))} left` : "", esc(u.note)].filter(Boolean).join(" · ")}</p></div>
+    <p>${[!canEdit && u.who ? `${badges(u.who)} ${esc(names(u.who))}` : "", u.pts ? `${num(u.pts)} pts` : "", d < u.n ? `${est(left(a, [u]))} left` : "", esc(u.note), unitPlan(a, u)].filter(Boolean).join(" · ")}</p></div>
     <div class="sprue${d === u.n ? " full" : ""}">${figs}</div></div>`;
 }
 const timing = () => keep.get("bench-timer", null);
-function stepHTML(a, s, i, next) {
-  const b = built(a, s.units), title = esc(s.title || (s.date !== null ? "" : "Units")), when = whenText(s), over = isDone(a, s), t = sum(spent(a, s)), run = timing();
+function stepHTML(a, s, i, nx) {
+  const b = built(a, s.units), part = a.parts.find(p => p.key === s.key), when = part ? whenText(s) : "", title = esc(s.title || (when ? "" : "Units")), over = isDone(a, s), t = sum(spent(a, s)), run = timing(), next = nx && nx.key === s.key, apart = nx && nx.kind !== "step" && nx.units;
   const name = title && when ? `${title} <span>${when}</span>` : title || when;
   if (shut.has(i) && over) return `<section class="shut"><h2><button data-open="${i}" aria-expanded="false">${name || "Step"}: ${s.units.map(u => esc(u.name)).join(", ")}<span>${many(b.n, "model")} built</span></button></h2></section>`;
   const facts = [over ? "" : `${est(left(a, s.units))} left`, t ? `${exact(t)} spent` : ""].filter(Boolean).join(" · ");
   const id = `data-army="${a.id}" data-key="${s.key}"`;
   return `<section id="s-${s.key}" class="${next ? "next" : ""}"><h2>${next ? "<em>Build next</em>" : ""}${name}${over ? "<em>Done</em>" : ""}<span class="facts">${canEdit ? "" : badges(owners(a, s))}${facts}</span></h2>
-    ${canEdit ? `<div class="acts">${stepPicker(a, s)}<button data-act="step" ${id}>${s.date === null && !over ? "Plan it" : "Plan and time"}</button>${over ? "" : run?.army === a.id && run.key === s.key ? `<button data-act="stop">Stop timer</button>` : `<button data-act="time" ${id}>Start timer</button>`}</div>` : ""}${s.units.map(u => unitHTML(a, u, s)).join("")}</section>`;
+    ${canEdit ? `<div class="acts">${stepPicker(a, s)}${part ? `<button data-act="step" ${id}>${s.date === null && !over ? "Plan it" : "Plan and time"}</button>` : ""}${over || !part || isDone(a, part) ? "" : run?.army === a.id && run.key === s.key ? `<button data-act="stop">Stop timer</button>` : `<button data-act="time" ${id}>Start timer</button>`}</div>` : ""}${s.units.map(u => unitHTML(a, u, s, apart && apart.includes(u))).join("")}</section>`;
 }
 const armyPicker = a => `<div class="lb"><span>Builder</span>${picker(a.who || BOTH, a.name, `data-by-army="${a.id}"`, whoOptions(byValue(a.who || BOTH)), names(a.who || BOTH))}</div>`;
 function armyHTML(a) {
@@ -791,7 +868,7 @@ function armyHTML(a) {
   return `<div class="top"><div><h1>${esc(a.name)}</h1>${sub ? `<p class="soft" style="margin-top:6px">${sub}</p>` : ""}</div>${edit}</div>
     <div class="sum"><span><b>${num(b.n)}</b> of ${many(a.n, "model")}</span>${a.pts ? `<span><b>${num(b.pts)}</b> of ${num(a.pts)} points</span>` : ""}${b.n < a.n ? `<span><b>${est(leftAll(a))}</b> left</span>` : ""}</div>
     <div class="bar"><i style="width:${100 * b.n / a.n}%"></i></div><p class="pace">${pace(a, b)}${others ? ` The steps left belong to ${esc(nameOf(3 - me))}.` : ""}</p>${facts}
-    ${a.steps.map((s, i) => stepHTML(a, s, i, s === nx)).join("")}`;
+    ${a.steps.map((s, i) => stepHTML(a, s, i, nx)).join("")}`;
 }
 /* Finds the same control again after a redraw, by its data attributes */
 const same = f => f?.id && !f.closest("#sheet") ? "#" + CSS.escape(f.id) : f && Object.keys(f.dataset).length ? f.tagName.toLowerCase() + [...f.attributes].filter(x => x.name.startsWith("data-")).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("") : "";
@@ -825,11 +902,11 @@ function clock() {
   el.hidden = !t || !canEdit;
   if (el.hidden) return;
   const m = Math.floor((Date.now() - t.start) / 6e4), text = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
-  el.innerHTML = `<span>Timing <b>${esc(s ? stepName(s) : "a step")}</b>${a ? ` <span class="soft">${esc(a.name)}</span>` : ""}</span><output>${text}</output><button data-act="stop">Stop</button>`;
+  el.innerHTML = `<span>Timing <b>${esc(s ? stepName(s) : unitOf(a, t.unit)?.name || "a step")}</b>${a ? ` <span class="soft">${esc(a.name)}</span>` : ""}</span><output>${text}</output><button data-act="stop">Stop</button>`;
 }
 
 /* Calendar */
-let view = keep.get("bench-view", "month"), who = 0, at = null, placing = null, open = new Set(), sideAll = false;
+let view = keep.get("bench-view", "month"), who = 0, at = null, placing = null, open = new Set(), taken = new Set();
 const mineOnly = own => !who || own.includes(who);
 const people = () => who ? [who] : BOTH;
 const monthOf = n => { const [y, m] = ymd(n); return dn(y, m, 1) };
@@ -855,7 +932,7 @@ function dayData() {
 }
 function monthHTML() {
   const [y, m] = ymd(at), next = dn(y, m + 1, 1), now = thisWeek(), load = loads(), days = dayData(), rows = [];
-  const all = armies.flatMap(a => a.steps.flatMap((s, i) => s.date === null ? [] : [{ a, s, i, from: from(s), to: to(s), own: owners(a, s) }])).filter(x => mineOnly(x.own)).sort(soonest);
+  const all = armies.flatMap(a => a.parts.flatMap((s, i) => s.date === null ? [] : [{ a, s, i, from: from(s), to: to(s), own: owners(a, s) }])).filter(x => mineOnly(x.own)).sort(soonest);
   for (let w = monday(at); w < next; w += 7) {
     const here = all.filter(x => x.from <= w && w <= x.to), over = w >= now && people().some(p => (load[p].get(w) || 0) - avail(p, w) > 0.5);
     const cells = Array.from({ length: 7 }, (_, i) => { const d = w + i, x = days.get(d), n = x ? (who ? [who] : [1, 2, 0]).filter(p => x[p] > 0) : [], out = ymd(d)[1] !== m;
@@ -883,32 +960,38 @@ function yearHTML() {
   const [y] = ymd(at), a0 = dn(y, 1, 1), a1 = dn(y + 1, 1, 1), len = a1 - a0, pc = n => 100 * Math.max(0, Math.min(1, (n - a0) / len));
   const months = Array.from({ length: 12 }, (_, i) => dn(y, i + 1, 1)), bad = clashes().filter(c => !who || c.p === who);
   const rows = armies.map(a => {
-    const st = a.steps.filter(s => s.date !== null && mineOnly(owners(a, s))).map(s => ({ a, s, from: from(s), to: to(s), own: owners(a, s) })).sort((p, q) => p.from - q.from);
+    const st = a.parts.filter(s => s.date !== null && mineOnly(owners(a, s))).map(s => ({ a, s, from: from(s), to: to(s), own: owners(a, s) })).sort((p, q) => p.from - q.from);
     return { a, st, one: st.length ? Math.min(...st.map(x => x.from)) : null, two: st.length ? Math.max(...st.map(x => x.to)) + 7 : null };
   }).filter(r => (r.st.length && r.one < a1 && r.two > a0) || (r.a.due !== null && r.a.due >= a0 && r.a.due < a1 && built(r.a).n < r.a.n && (r.st.length || mineOnly(r.a.who || BOTH))));
   rows.sort((p, q) => (p.one ?? p.a.due) - (q.one ?? q.a.due));
-  const hidden = armies.filter(a => a.n && built(a).n < a.n && !a.steps.some(s => s.date !== null)).length;
+  const hidden = armies.filter(a => a.n && built(a).n < a.n && !a.parts.some(s => s.date !== null)).length;
   return `<div class="year"><div class="ms" style="grid-template-columns:${months.map((m, i) => `minmax(0,${(months[i + 1] ?? a1) - m}fr)`).join(" ")}">${months.map(m => `<button data-act="month" data-at="${m}" aria-label="Open ${fmt(m, { month: "long", year: "numeric" })}" ${m === monthOf(today()) ? 'class="cur"' : ""}><span class="wide">${fmt(m, { month: "short" })}</span><span class="slim">${fmt(m, { month: "narrow" })}</span></button>`).join("")}</div>
     ${rows.map(r => { const end = finishOf(r.a), none = undated(r.a), full = built(r.a).n === r.a.n, own = [...new Set(r.a.steps.flatMap(s => owners(r.a, s)))].sort(), mine = bad.filter(c => c.a === r.a || c.b === r.a);
-      const say = [full ? "Built" : end !== null ? `Plan ends ${short(end)}` : "No dates yet", r.a.due !== null ? `target ${short(r.a.due)}` : "", !full && end !== null && r.a.due !== null ? against(end, r.a.due) : "", !full && none ? `${many(none, "step")} to date` : ""].filter(Boolean).join(" · ");
+      const say = [full ? "Built" : end !== null ? `Plan ends ${short(end)}` : "No dates yet", r.a.due !== null ? `target ${short(r.a.due)}` : "", !full && end !== null && r.a.due !== null ? against(end, r.a.due) : "", !full && none ? `${none} still to date` : ""].filter(Boolean).join(" · ");
       return `<div class="yr"><div class="yl"><button data-act="army" data-army="${r.a.id}">${badges(own)}<b>${esc(r.a.name)}</b></button><span class="soft">${say}</span></div>
       <div class="track">${months.slice(1).map(m => `<i class="ln" style="left:${pc(m)}%"></i>`).join("")}${r.st.length ? `<i class="span" style="left:${pc(r.one)}%;width:${pc(r.two) - pc(r.one)}%"></i>` : ""}
       ${joined(r).filter(x => x.from < a1 && x.to + 7 > a0).map(x => `<i class="sg p${x.c}" style="left:${pc(x.from)}%;width:${pc(x.to + 7) - pc(x.from)}%" title="${esc(`${r.a.name}: ${x.names.join(", ")}. ${short(x.from)} to ${short(x.to + 6)}`)}"></i>`).join("")}
       ${today() >= a0 && today() < a1 ? `<i class="tod" style="left:${pc(today())}%" title="Today"></i>` : ""}${r.a.due !== null && r.a.due >= a0 && r.a.due < a1 ? `<i class="due${end !== null && end > r.a.due ? " miss" : ""}" style="left:${pc(r.a.due + 1)}%" title="Target ${short(r.a.due)}"></i>` : ""}</div>
-      ${mine.map(c => `<p class="late small">${esc(nameOf(c.p))} has this and ${esc((c.a === r.a ? c.b : c.a).name)} planned together for ${many(c.weeks, "week")}</p>`).join("")}</div>` }).join("") || `<p class="soft empty">Nothing is planned for ${y} yet. Plan some steps in the month view and each army gets a bar here.</p>`}
+      ${mine.map(c => `<p class="late small">${esc(nameOf(c.p))} has this and ${esc((c.a === r.a ? c.b : c.a).name)} planned together for ${many(c.weeks, "week")}</p>`).join("")}</div>` }).join("") || `<p class="soft empty">Nothing is planned for ${y} yet. Plan something in the month view and each army gets a bar here.</p>`}
     <p class="soft small key"><span><i class="k p1"></i>${esc(nameOf(1))}</span><span><i class="k p2"></i>${esc(nameOf(2))}</span><span><i class="k pboth"></i>Both</span><span><i class="k pdone"></i>Built</span><span><i class="k kd"></i>Target</span></p>
     ${hidden ? `<p class="soft small">${many(hidden, "unfinished army").replace("armys", "armies")} with no dates yet.</p>` : ""}</div>`;
 }
+/* One undated part. A step with several units left opens up, so any of them can be planned without the rest. */
+function pileHTML(a, x) {
+  const one = (s, own) => `<button class="un" data-act="${canEdit ? "pick" : "step"}" data-drag ${stepId({ a, s })} ${placing?.key === s.key && placing.army === a.id ? 'aria-pressed="true"' : ""}>${badges(own)}<span>${esc(stepName(s))}</span><span class="soft">${est(left(a, s.units))}</span></button>`;
+  const todo = x.s.units.filter(u => get(a, u) < u.n), id = a.id + "|" + x.s.key, out = taken.has(id);
+  return x.s.units.length < 2 || !canEdit ? one(x.s, x.own) : `<div class="unr">${one(x.s, x.own)}<button data-act="apart" data-id="${id}" aria-expanded="${out}" aria-label="${out ? "Close" : "Show the units in"} ${esc(stepName(x.s))}"></button></div>${out ? `<div class="parts">${todo.map(u => one(loosen(u, x.s), unitWho(a, x.s, u))).join("")}</div>` : ""}`;
+}
 function sideHTML() {
-  const list = armies.map(a => ({ a, st: a.steps.map((s, i) => ({ a, s, i, own: owners(a, s) })).filter(x => x.s.date === null && !isDone(a, x.s) && mineOnly(x.own)) })).filter(x => x.st.length);
-  const ends = armies.filter(a => a.n && built(a).n < a.n && (finishOf(a) !== null || a.due !== null) && (!who || a.steps.some(s => !isDone(a, s) && owners(a, s).includes(who))));
+  const list = armies.map(a => ({ a, st: a.parts.map((s, i) => ({ a, s, i, own: owners(a, s) })).filter(x => x.s.date === null && !isDone(a, x.s) && mineOnly(x.own)) })).filter(x => x.st.length);
+  const ends = armies.filter(a => a.n && built(a).n < a.n && (finishOf(a) !== null || a.due !== null) && (!who || a.parts.some(s => !isDone(a, s) && owners(a, s).includes(who))));
   const bl = backlog().filter(b => !who || b.p === who), time = allTime(), old = armies.reduce((t, a) => t + a.steps.reduce((x, s) => x + s.units.reduce((y, u) => y + get(a, u) * each(u), 0), 0), 0), since = people().map(p => [p, sum(time.filter(t => t.who === p))]);
   const wk = p => sum(time.filter(t => t.who === p && t.day !== null && t.day >= thisWeek()));
-  return `<section class="box" id="pile" data-off><h2>No dates yet</h2>${list.length ? `<p class="soft small">${canEdit ? `Tap a step, then a week.<span class="mouse"> Or drag it.</span>` : "Steps that aren't planned yet."}</p>` : `<p class="soft">Every unfinished step has a week.</p>`}
+  return `<section class="box" id="pile" data-off><h2>No dates yet</h2>${list.length ? `<p class="soft small">${canEdit ? `Tap something, then a week.<span class="mouse"> Or drag it.</span> Open a step to plan just one unit.` : "Not planned yet."}</p>` : `<p class="soft">Everything unfinished has a week.</p>`}
     ${list.map(({ a, st }, i) => `<details data-pile="${a.id}" ${open.has(a.id) || (!open.size && !i) ? "open" : ""}><summary><b>${esc(a.name)}</b><span class="soft">${est(st.reduce((t, x) => t + left(a, x.s.units), 0))}</span></summary>
-      ${st.map(x => `<button class="un" data-act="${canEdit ? "pick" : "step"}" data-drag ${stepId(x)} ${placing?.key === x.s.key && placing.army === a.id ? 'aria-pressed="true"' : ""}>${badges(x.own)}<span>${esc(stepName(x.s))}</span><span class="soft">${est(left(a, x.s.units))}</span></button>`).join("")}
+      ${st.map(x => pileHTML(a, x)).join("")}
       ${canEdit ? `<button class="link" data-act="fill" data-army="${a.id}">Fill these in…</button>` : ""}</details>`).join("")}</section>
-  <section class="box"><h2>Finish dates</h2>${ends.map(a => { const e = finishOf(a), n = undated(a); return `<p class="fin"><button class="link" data-act="army" data-army="${a.id}">${esc(a.name)}</button><span class="soft">${e === null ? "no dates yet" : `plan ends ${short(e)}`}${a.due !== null ? `, target ${short(a.due)}${e === null ? "" : ` · ${against(e, a.due)}`}` : ""}${e !== null && n ? ` · ${many(n, "step")} to date` : ""}</span></p>` }).join("") || `<p class="soft">Nothing is planned yet.</p>`}
+  <section class="box"><h2>Finish dates</h2>${ends.map(a => { const e = finishOf(a), n = undated(a); return `<p class="fin"><button class="link" data-act="army" data-army="${a.id}">${esc(a.name)}</button><span class="soft">${e === null ? "no dates yet" : `plan ends ${short(e)}`}${a.due !== null ? `, target ${short(a.due)}${e === null ? "" : ` · ${against(e, a.due)}`}` : ""}${e !== null && n ? ` · ${n} still to date` : ""}</span></p>` }).join("") || `<p class="soft">Nothing is planned yet.</p>`}
     <p class="fin"><b>Everything unbuilt</b><span class="soft">${bl.map(b => `${esc(nameOf(b.p))}: ${b.left ? `${est(b.left)}, ${b.end === Infinity ? "never at 0h a week" : `done ${fmt(b.end, { month: "short", year: "numeric" })} at ${cfg["hours" + b.p]}h a week`}` : "nothing left"}`).join("<br>")}</span></p></section>
   <section class="box"><h2>Time spent</h2>${since.map(([p, m]) => `<p class="fin"><span>${badge(p)} ${esc(nameOf(p))}</span><span class="soft">${m ? `${exact(m)} logged, ${wk(p) ? exact(wk(p)) : "0h"} this week` : "nothing logged yet"}</span></p>`).join("")}
     <p class="soft small">Everything built so far is ${est(old)} at your estimated minutes.</p></section>`;
@@ -919,26 +1002,26 @@ function renderCal() {
   if (placing && !ps) placing = null;
   $("#cal").innerHTML = `<div class="tools"><div class="seg" role="group" aria-label="Zoom"><button data-act="view" data-v="month" aria-pressed="${!y}">Month</button><button data-act="view" data-v="year" aria-pressed="${y}">Year</button></div>
       <div class="mv"><button data-act="go" data-by="-1" aria-label="Earlier">‹</button><h1>${y ? ymd(at)[0] : fmt(at, { month: "long", year: "numeric" })}</h1><button data-act="go" data-by="1" aria-label="Later">›</button><button data-act="now" ${at === monthOf(today()) ? "disabled" : ""}>Today</button></div>
-      <div class="seg" role="group" aria-label="Whose steps">${[0, 1, 2].map(p => `<button data-act="who" data-p="${p}" aria-pressed="${who === p}" ${p ? `aria-label="${esc(nameOf(p))}"` : ""}>${p ? `${badge(p)} <span class="nm">${esc(nameOf(p))}</span>` : "Both"}</button>`).join("")}</div>
-      ${canEdit ? `<div class="do"><button data-act="fill">Fill…</button><button data-act="push">Push back…</button><button data-act="undo" ${last ? `title="${esc(last.label)}"` : "disabled"}>Undo</button></div>` : ""}</div>
-    ${late.length && !placing ? `<p class="note bad"><span><b>${many(late.length, "step")} late</b>, ${est(late.reduce((t, x) => t + x.left, 0))} of work.</span>${canEdit ? `<button data-act="push">Push back…</button>` : ""}</p>` : ""}
-    ${placing && ps ? `<div class="note place" role="status"><span>Choose a week for <b>${esc(pa.name)}: ${esc(stepName(ps))}</b> <span class="soft">${est(left(pa, ps.units))}</span></span><button data-act="skip">Skip</button><button data-act="step" data-army="${pa.id}" data-key="${ps.key}">Details</button><button data-act="stopput">Stop</button></div>` : ""}
+      <div class="seg" role="group" aria-label="Whose plan">${[0, 1, 2].map(p => `<button data-act="who" data-p="${p}" aria-pressed="${who === p}" ${p ? `aria-label="${esc(nameOf(p))}"` : ""}>${p ? `${badge(p)} <span class="nm">${esc(nameOf(p))}</span>` : "Both"}</button>`).join("")}</div>
+      ${canEdit ? `<div class="do"><button data-act="units" title="Plan any units, or make your own group">Plan…</button><button data-act="fill">Fill…</button><button data-act="push">Push back…</button><button data-act="undo" ${last ? `title="${esc(last.label)}"` : "disabled"}>Undo</button></div>` : ""}</div>
+    ${late.length && !placing ? `<p class="note bad"><span><b>${late.length} late</b>, ${est(late.reduce((t, x) => t + x.left, 0))} of work.</span>${canEdit ? `<button data-act="push">Push back…</button>` : ""}</p>` : ""}
+    ${placing && ps ? `<div class="note place" role="status"><span>Choose a week for <b>${esc(pa.name)}: ${esc(stepName(ps))}</b> <span class="soft">${est(left(pa, ps.units))}</span></span>${ps.kind === "step" ? `<button data-act="skip">Skip</button>` : ""}<button data-act="step" data-army="${pa.id}" data-key="${ps.key}">Details</button><button data-act="stopput">Stop</button></div>` : ""}
     <div class="cgrid"><div id="board" class="${placing ? "putting" : ""}">${y ? yearHTML() : monthHTML()}<p class="soft small foot">${y ? "Tap a month to open it." : "~ means an estimate. * means that week has its own hours."}</p></div><aside id="side">${sideHTML()}</aside></div>`;
 }
 /* Moving steps */
 function moveStep(a, s, f, t) {
-  if (f !== null && f === from(s) && t === to(s)) return;
+  if (!s.loose && f === from(s) && t === to(s)) return;
   const label = f === null ? `${stepName(s)} has no date now` : s.date === null ? `${stepName(s)}: ${weekName(f)}` : t !== f && f === from(s) ? `${stepName(s)} runs to ${short(t + 6)}` : `${stepName(s)} moved to ${weekName(f)}`;
-  return changeSteps(label, [newHeading(a, s, { from: f, to: t })]);
+  return changeSteps(label, movePart(a, s, f, t));
 }
-const following = (a, s) => a.steps.slice(a.steps.indexOf(s) + 1).find(x => x.date === null && !isDone(a, x) && mineOnly(owners(a, x)));
+const following = (a, s) => a.parts.slice(a.parts.indexOf(s) + 1).find(x => x.date === null && !isDone(a, x) && mineOnly(owners(a, x)));
 function show(w) { const m = monthOf(w), last = monday(dn(ymd(at)[0], ymd(at)[1] + 1, 1) - 1); if (view === "month" && (w < monday(at) || w > last)) at = m }
 function startPut(a, s) {
   placing = { army: a.id, key: s.key }; tab = "calendar"; view = "month"; at ??= monthOf(today()); if (s.date !== null) at = monthOf(Math.max(from(s), monday(today())));
   $("#sheet").close(); render(); $("#cal").scrollIntoView({ block: "start" });
 }
 function putHere(w) {
-  const [a, s] = find(placing.army, placing.key), more = s.date === null && following(a, s), long = s.date === null ? 0 : to(s) - from(s);
+  const [a, s] = find(placing.army, placing.key), more = s.kind === "step" && s.date === null && following(a, s), long = s.loose || s.date === null ? 0 : to(s) - from(s);
   placing = more ? { army: a.id, key: more.key } : null;
   if (!moveStep(a, s, w, w + long)) render();
 }
@@ -989,41 +1072,84 @@ document.addEventListener("toggle", e => { const id = e.target.dataset?.pile; if
 /* Sheets: one dialog, redrawn from ctx */
 let sheetFn = null, ctx = {}, whoThen = null;
 function sheet(fn, c = {}) { sheetFn = fn; ctx = c; paint(); if (!$("#sheet").open) $("#sheet").showModal(); $("#sheet").scrollTop = 0 }
-function paint() { const f = document.activeElement, key = f?.closest("#sheet") && (f.name ? `#sheet [name="${f.name}"]` : f.dataset.act ? "#sheet " + same(f) : ""); $("#sheet").innerHTML = sheetFn(); if (key) document.querySelector(key)?.focus({ preventScroll: true }) }
+function paint() { const f = document.activeElement, key = f?.closest("#sheet") && (f.name ? `#sheet [name="${f.name}"]` : f.dataset.act ? "#sheet " + same(f) : ""); $("#sheet").innerHTML = sheetFn(); for (const b of $("#sheet").querySelectorAll("[data-some]")) b.indeterminate = true; if (key) document.querySelector(key)?.focus({ preventScroll: true }) }
 const closeRow = (more = "") => `<div class="row">${more}<span class="gap"></span><button data-act="close">Close</button></div>`;
 const weekOptions = (sel, a = thisWeek(), n = 157) => { const l = Array.from({ length: n }, (_, i) => a + 7 * i); if (sel !== null && !l.includes(sel)) l.unshift(sel); return l.map(w => `<option value="${w}" ${w === sel ? "selected" : ""}>${w === thisWeek() ? "This week, " : ""}${fmt(w, { day: "numeric", month: "short", ...(ymd(w)[0] !== ymd(today())[0] ? { year: "numeric" } : {}) })}</option>`).join("") };
 const errLine = () => `<p class="err" role="alert">${esc(ctx.err || "")}</p>`;
 
+/* One part of the plan. A unit that still goes with its step can open here too: choosing a week is what sets it apart. */
 function stepSheet() {
   const [a, s] = find(ctx.army, ctx.key);
-  if (!s) return `<h2>That step has changed</h2><p>Its list was edited on another device.</p>${closeRow()}`;
-  const b = built(a, s.units), t = sum(spent(a, s)), over = isDone(a, s), f = from(s), len = f === null ? 1 : (to(s) - f) / 7 + 1, id = `data-army="${a.id}" data-key="${s.key}"`, run = timing();
-  return `<h2>${esc(stepName(s))}</h2><p class="soft">${esc(a.name)} · ${b.n} of ${many(b.of, "model")} built${over ? "" : ` · ${est(left(a, s.units))} left`}${t ? ` · ${exact(t)} spent` : ""}</p>
+  if (!s) return `<h2>That's changed</h2><p>Its list was edited, or it's in another group now.</p>${closeRow()}`;
+  const b = built(a, s.units), t = sum(spent(a, s)), over = isDone(a, s), f = s.loose ? null : from(s), len = f === null ? 1 : (to(s) - f) / 7 + 1, id = `data-army="${a.id}" data-key="${s.key}"`, run = timing();
+  const u = s.units.length === 1 && s.units[0], home = s.home || (s.kind === "unit" && a.parts.find(p => p.key === u.step.key)), with1 = home ? `With ${stepName(home)}, ${whenText(home) || "no date yet"}` : s.kind === "unit" ? `With its step, ${whenText(u.step) || "no date yet"}` : "No date yet";
+  const whos = [...new Set(s.units.map(u => byValue(u.who)))], who1 = s.kind === "step" ? byValue(s.who) : whos.length > 1 ? "mixed" : whos[0];
+  const base = s.kind === "step" ? `Same as the army (${names(a.who || BOTH)})` : s.kind === "unit" ? `Same as the step (${names(stepWho(a, u.step))})` : "Same as each step";
+  const groups = a.parts.filter(p => p.kind === "group"), mine = u?.own?.group && groupKey(u.own.group), out = s.kind === "step" ? a.steps.find(x => x.key === s.key).units.filter(u => u.own) : [];
+  return `<h2>${esc(stepName(s))}</h2><p class="soft">${esc(a.name)}${s.kind === "unit" && u.step.title ? `, ${esc(u.step.title)}` : s.kind === "group" ? ", your own group" : ""} · ${b.n} of ${many(b.of, "model")} built${over ? "" : ` · ${est(left(a, s.units))} left`}${t ? ` · ${exact(t)} spent` : ""}</p>
     <p class="row"><button class="go" data-act="openstep" ${id}>${over || !canEdit ? "Open in the army" : "Open and tick models"}</button>${canEdit && !over ? run?.army === a.id && run.key === s.key ? `<button data-act="stop">Stop timer</button>` : `<button data-act="time" ${id}>Start timer</button>` : ""}${canEdit ? `<button data-act="addtime" ${id}>Add time</button>` : ""}</p>
-    ${canEdit ? `<div class="grid2"><label>Starts <select name="start" data-do="start">${f === null ? '<option value="" selected>No date yet</option>' : ""}${weekOptions(f)}</select></label>
+    ${canEdit ? `<div class="grid2"><label>Starts <select name="start" data-do="start">${s.kind === "unit" ? `<option value="home" ${s.loose ? "selected" : ""}>${esc(with1)}</option>` : ""}${f === null && !s.loose ? '<option value="" selected>No date yet</option>' : ""}${weekOptions(f)}</select></label>
       <div><span class="lab">Runs for</span><div class="stepper"><button data-act="len" data-by="-1" aria-label="One week shorter" ${f === null || len < 2 ? "disabled" : ""}>−</button><output>${many(len, "week")}</output><button data-act="len" data-by="1" aria-label="One week longer" ${f === null ? "disabled" : ""}>+</button></div></div>
-      <label class="wide1">Builder <select name="by" data-do="by">${whoOptions(byValue(s.who), `Same as the army (${names(a.who || BOTH)})`)}</select></label></div>
-      ${s.units.length > 1 ? `<details class="units" ${ctx.units ?? s.units.some(u => u.by) ? "open" : ""}><summary>Builder of each unit</summary>${s.units.map(u => `<p class="line"><span>${esc(u.name)}<span class="soft"> · ${get(a, u)}/${u.n}</span></span>${unitPicker(a, s, u)}</p>`).join("")}</details>` : ""}` : `<p>${badges(owners(a, s))} ${whenText(s) || "No date yet"}</p>`}
-    ${closeRow(canEdit ? `<button data-act="pick" ${id}>Choose on the calendar</button>${f === null ? "" : `<button data-act="unplan" ${id}>Remove its dates</button>`}` : "")}`;
+      <label class="wide1">Builder <select name="by" data-do="by">${who1 === "mixed" ? '<option value="" selected disabled>Mixed</option>' : ""}${whoOptions(who1 === "mixed" ? "mixed" : who1, base)}</select></label>
+      ${u && !over ? `<label class="wide1">Group <select name="group" data-do="group"><option value="" ${mine ? "" : "selected"}>None</option>${groups.map(g => `<option value="${g.key}" ${g.key === mine ? "selected" : ""}>${esc(g.title)}</option>`).join("")}<option value="new">New group…</option></select></label>` : ""}</div>
+      ${u ? "" : `<p class="lab">Units</p>${s.units.map(u => `<p class="line"><span>${esc(u.name)}<span class="soft"> · ${get(a, u)}/${u.n}</span></span>${unitPicker(a, s, u)}${get(a, u) === u.n ? "" : `<button data-act="pick" data-army="${a.id}" data-key="u:${u.id}" aria-label="Plan ${esc(u.name)} alone">Plan alone</button>`}</p>`).join("")}
+      <p class="row">${s.kind === "group" ? `<button data-act="units" ${id}>Change this group…</button><button data-act="ungroup" ${id}>Break it up</button>` : over ? "" : `<button data-act="units" data-army="${a.id}">Make your own group…</button>`}</p>`}
+      ${out.length ? `<p class="line"><span class="soft">Planned separately: ${esc(out.map(u => u.name).join(", "))}</span><button data-act="regroup" ${id}>Put back</button></p>` : ""}` : `<p>${badges(owners(a, s))} ${whenText(s) || "No date yet"}</p>${u ? "" : s.units.map(u => `<p class="line"><span>${esc(u.name)}</span><span class="soft">${get(a, u)}/${u.n}</span></p>`).join("")}`}
+    ${closeRow(canEdit && !over ? `<button data-act="pick" ${id}>Choose on the calendar</button>${f === null ? "" : `<button data-act="unplan" ${id}>Remove its dates</button>`}` : "")}`;
+}
+/* Any units of one army, from any steps: planned on their own, or as a group with a name. Also changes a group that's already there. */
+const askWeek = () => ctx.week === undefined || ctx.week === "" ? null : +ctx.week;
+function unitsSheet() {
+  const list = armies.filter(a => a.n && built(a).n < a.n), a = armyOf(ctx.army) || list[0], g = ctx.edit && a?.parts.find(p => p.key === ctx.edit);
+  if (!a || (ctx.edit && !g)) return `<h2>Plan units</h2><p>${a ? "That group has changed since." : "Every army is built."}</p>${closeRow()}`;
+  ctx.army = a.id; ctx.picked ??= new Set(g ? g.units.map(u => u.id) : []); ctx.group ??= g ? g.title : ""; if (g) ctx.week ??= from(g) ?? "";
+  const n = a.steps.reduce((t, s) => t + s.units.filter(u => ctx.picked.has(u.id) && get(a, u) < u.n).length, 0), w = askWeek(), mins = left(a, a.steps.flatMap(s => s.units.filter(u => ctx.picked.has(u.id))));
+  const where = u => { const p = partOf(a, u); return p === g ? "" : p.kind === "group" ? `in ${p.title}` : p.date !== null ? short(from(p)) : "" };
+  const box = (name, on, text, more, some) => `<label class="tick"><input type="checkbox" name="${name}" data-pick ${on ? "checked" : ""} ${some ? "data-some" : ""}> <span>${esc(text)}</span><span class="soft small">${esc(more)}</span></label>`;
+  return `<h2>${g ? "Change this group" : "Plan units"}</h2><p class="soft">Tick what you want to build, from any steps. Your list keeps its order.</p>
+    <div class="grid2">${g ? "" : `<label>Army <select name="army" data-do="unitarmy">${list.map(x => `<option value="${x.id}" ${x === a ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`}<label>Week <select name="week" data-do="quiet"><option value="">No date yet</option>${weekOptions(w)}</select></label>
+    <label class="gname">Group name <input name="group" data-do="quiet" maxlength="40" value="${esc(ctx.group)}" autocomplete="off" ${g ? "" : 'placeholder="Optional"'}></label></div>
+    ${g ? "" : `<p class="soft small">With a name, they move together as one. Without one, each unit gets its own bar, and a step you tick in full stays whole.</p>`}
+    <div class="picks">${a.steps.map(s => { const todo = s.units.filter(u => get(a, u) < u.n), on = todo.filter(u => ctx.picked.has(u.id)).length; return !todo.length ? "" : `<div class="pk">${s.units.length > 1 ? `<div class="all">${box("s:" + s.key, on === todo.length, stepName(s), on ? `${on} of ${todo.length}` : "", on && on < todo.length)}</div>` : ""}${todo.map(u => box("u:" + u.id, ctx.picked.has(u.id), u.name, [where(u), est(left(a, [u]))].filter(Boolean).join(" · "))).join("")}</div>` }).join("")}</div>
+    <div class="stick">${errLine()}<div class="row"><button class="go" data-act="saveunits" ${n ? "" : "disabled"}>${g ? "Save group" : "Save plan"}</button><button data-act="close">Cancel</button><span class="gap"></span><span class="soft">${n ? `${many(n, "unit")}, ${est(mins)}` : "Nothing ticked"}</span></div></div>`;
+}
+function saveUnits() {
+  const a = armyOf(ctx.army), g = ctx.edit && a.parts.find(p => p.key === ctx.edit), name = ctx.group.trim().replace(/\s+/g, " "), w = askWeek(), on = u => ctx.picked.has(u.id), bad = t => { ctx.err = t; paint(); $("#sheet .err").scrollIntoView({ block: "nearest" }) };
+  if (/[{}|@#]/.test(name)) return bad("A group name can't use { } | @ or #.");
+  if (WHEN.test(name) || /^no date$/i.test(name)) return bad("Choose a group name that isn't a date.");
+  if (name && !slug(name)) return bad("Use at least one letter from A to Z, or a digit, in the name.");
+  if (g && !name) return bad("Give the group a name, or break it up instead.");
+  if (name && a.parts.some(p => p.kind === "group" && p !== g && p.key === groupKey(name))) return bad(`${a.name} already has a group called ${name}. Tap it on the calendar to change it, or use another name.`);
+  if (!name && w === null) return bad("Choose a week, or give the group a name.");
+  const units = a.steps.flatMap(s => s.units), end = g && g.date !== null && w !== null ? w + to(g) - from(g) : w, changes = [];
+  if (name) for (const u of units) { if (on(u)) changes.push(newSlot(a, u, slotText(w, end, name))); else if (g && g.units.includes(u)) changes.push(newSlot(a, u, "")) }
+  else for (const p of a.parts) {
+    const todo = p.units.filter(u => get(a, u) < u.n), hit = todo.filter(on);
+    if (hit.length && hit.length === todo.length) changes.push(...movePart(a, p, w, w));
+    else for (const u of hit) changes.push(newSlot(a, u, slotText(w, w)));
+  }
+  const n = units.filter(u => on(u) && get(a, u) < u.n), label = `${name || (n.length > 1 ? many(n.length, "unit") : n[0].name)}: ${w === null ? "no date yet" : weekName(w)}`;
+  $("#sheet").close(); placing = null;
+  if (tab === "calendar") { if (w !== null) show(w); else { if (!open.size) document.querySelectorAll("[data-pile][open]").forEach(d => open.add(d.dataset.pile)); open.add(a.id) } }
+  if (!changeSteps(label, changes)) render();
 }
 function weekSheet() {
-  const w = ctx.week, load = loads(), here = planned().filter(x => x.from <= w && w <= x.to), none = armies.map(a => [a, a.steps.filter(s => s.date === null && !isDone(a, s))]).filter(x => x[1].length);
+  const w = ctx.week, load = loads(), here = planned().filter(x => x.from <= w && w <= x.to);
   return `<h2>${weekName(w)}</h2>
     <div class="grid2">${BOTH.map(p => { const own = weeks[p + ":" + w]; return `<label>${badge(p)} ${esc(nameOf(p))}, hours <input type="number" name="h${p}" min="0" max="168" step="0.5" inputmode="decimal" value="${own ?? cfg["hours" + p]}"><span class="soft small">${own === undefined ? "The usual hours" : `Usually ${cfg["hours" + p]}`}${w >= thisWeek() ? `. ${load[p].get(w) ? est(load[p].get(w)) : "Nothing"} planned` : ""}</span></label>` }).join("")}</div>${errLine()}
     <p class="row"><button class="go" data-act="saveweek">Save hours</button><button data-act="usual">Back to usual</button><button data-act="away">Away this week</button></p>
     ${here.length ? `<p class="lab">Planned this week</p>${here.map(x => `<button class="un" data-act="step" ${stepId(x)}>${badges(x.own)}<span><b>${esc(x.a.name)}</b> ${esc(stepName(x.s))}</span><span class="soft">${est(x.left)}</span></button>`).join("")}` : ""}
-    ${none.length ? `<label>Add a step to this week <select name="add" data-do="add"><option value="">Choose a step…</option>${none.map(([a, l]) => `<optgroup label="${esc(a.name)}">${l.map(s => `<option value="${a.id}|${s.key}">${esc(stepName(s))} (${est(left(a, s.units))})</option>`).join("")}</optgroup>`).join("")}</select></label>` : ""}${closeRow()}`;
+    <p class="row"><button data-act="units" data-week="${w}" data-army="${here[0]?.a.id || placing?.army || ""}">Plan units for this week…</button></p>${closeRow()}`;
 }
-/* What a set of moves would do: finish dates first, then each step */
+/* What a set of moves would do: finish dates first, then each move */
 function previewHTML(moves) {
   const now = planned(), next = withMoves(moves), list = armies.filter(a => next.some(x => x.a.id === a.id)), hit = new Set(moves.map(x => x.a.id)), load = loads(next), changed = moves.filter(x => x.s.date === null || x.from !== from(x.s) || x.to !== to(x.s));
   const old = new Set(clashes(now).map(c => [c.p, c.a.id, c.b.id].join())), bad = clashes(next).filter(c => (hit.has(c.a.id) || hit.has(c.b.id)) && !old.has([c.p, c.a.id, c.b.id].join()));
   const over = BOTH.flatMap(p => [...load[p]].filter(([w, m]) => m - avail(p, w) > 0.5 && moves.some(x => x.own.includes(p) && x.from <= w && w <= x.to)).map(([w, m]) => `${esc(nameOf(p))} is over by ${est(m - avail(p, w))} in the week of ${short(w)}`));
-  return `${list.filter(a => hit.has(a.id)).map(a => { const x = finishOf(a, now), y = finishOf(a, next), n = undated(a) - moves.filter(m => m.a.id === a.id && m.s.date === null).length; return `<p class="fin big"><b>${esc(a.name)}</b><span>${x !== null && x !== y ? `<s>${short(x)}</s> → ` : "finishes "}<b>${short(y)}</b>${a.due !== null ? ` · ${against(y, a.due)} (${short(a.due)})` : ""}${n ? ` · ${many(n, "step")} still to date` : ""}</span></p>` }).join("")}
+  return `${list.filter(a => hit.has(a.id)).map(a => { const x = finishOf(a, now), y = finishOf(a, next), n = undated(a, moves); return `<p class="fin big"><b>${esc(a.name)}</b><span>${x !== null && x !== y ? `<s>${short(x)}</s> → ` : "finishes "}<b>${short(y)}</b>${a.due !== null ? ` · ${against(y, a.due)} (${short(a.due)})` : ""}${n ? ` · ${n} still to date` : ""}</span></p>` }).join("")}
     ${bad.map(c => `<p class="late small">${esc(nameOf(c.p))} would have ${esc(c.a.name)} and ${esc(c.b.name)} in the same week, ${many(c.weeks, "time")}.</p>`).join("")}${over.map(t => `<p class="late small">${t}.</p>`).join("")}
     <ol class="moves">${changed.map(x => `<li>${badges(x.own)}<span>${hit.size > 1 ? `<b>${esc(x.a.name)}</b> ` : ""}${esc(stepName(x.s))}</span><span class="soft">${x.s.date === null ? "" : `<s>${short(from(x.s))}</s> → `}${x.from === x.to ? short(x.from) : `${short(x.from)} to ${short(x.to + 6)}`}</span></li>`).join("")}</ol>`;
 }
-const toChanges = moves => moves.map(x => newHeading(x.a, x.s, { from: x.from, to: x.to }));
 /* After whatever these builders already have planned, plus the usual break */
 function firstFree(a) {
   const own = new Set(a.steps.filter(s => !isDone(a, s)).flatMap(s => owners(a, s))), end = Math.max(...planned().filter(x => x.a.id !== a.id && x.own.some(p => own.has(p))).map(x => x.to));
@@ -1033,14 +1159,15 @@ function fillSheet() {
   const list = armies.filter(a => a.n && built(a).n < a.n), a = armyOf(ctx.army) || list[0];
   if (!a) return `<h2>Fill</h2><p>Every army is built.</p>${closeRow()}`;
   ctx.army = a.id; ctx.start ??= firstFree(a); ctx.keep ??= undated(a) > 0;
-  const plan = fill(a, ctx.start, ctx.keep, ctx.split), moves = plan.moves || [], n = toChanges(moves).filter(c => c.was !== c.now).length;
+  const plan = fill(a, ctx.start, ctx.keep, ctx.split, ctx.apart), moves = plan.moves || [], n = toChanges(moves).length;
   const y = moves.length ? finishOf(a, withMoves(moves)) : null, miss = y !== null && a.due !== null && y > a.due && a.due > ctx.start;
-  const need = miss ? hoursNeeded(a, ctx.start, ctx.keep, ctx.split) : null, tight = miss && !ctx.split ? hoursNeeded(a, ctx.start, ctx.keep, true) : null;
+  const need = miss ? hoursNeeded(a, ctx.start, ctx.keep, ctx.split, ctx.apart) : null, tight = miss && !ctx.split ? hoursNeeded(a, ctx.start, ctx.keep, true, ctx.apart) : null;
   const says = n => `${n.h}h a week${n.own.length > 1 ? " each" : ""}`;
   ctx.moves = moves; ctx.label = `Filled ${a.name}`;
-  return `<h2>Fill</h2><p class="soft">Lays one army's unfinished steps out in list order, inside your free hours. Nothing is saved until you say so.</p>
+  return `<h2>Fill</h2><p class="soft">Lays out what's left of one army in list order, inside your free hours. Your own groups stay together. Nothing is saved until you say so.</p>
     <div class="grid2"><label>Army <select name="army" data-do="ctx">${list.map(x => `<option value="${x.id}" ${x === a ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><label>From <select name="start" data-do="ctxn">${weekOptions(ctx.start)}</select></label></div>
-    <label class="tick"><input type="checkbox" name="keep" data-do="ctxb" ${ctx.keep ? "checked" : ""}> Leave steps that already have dates where they are</label>
+    <label class="tick"><input type="checkbox" name="keep" data-do="ctxb" ${ctx.keep ? "checked" : ""}> Leave anything that already has dates where it is</label>
+    <label class="tick"><input type="checkbox" name="apart" data-do="ctxb" ${ctx.apart ? "checked" : ""}> Go unit by unit, instead of keeping steps whole</label>
     <label class="tick"><input type="checkbox" name="split" data-do="ctxb" ${ctx.split ? "checked" : ""}> Split small steps across weeks, to use every hour</label>
     <div class="preview">${plan.stuck ? `<p class="late">${esc(stepName(plan.stuck.s))} doesn't fit anywhere, because its builder has no free hours. Set some hours in Settings.</p>` : !n ? `<p>Nothing would change.</p>` : previewHTML(moves)}
     ${miss ? `<p>${need ? `To finish by ${short(a.due)}, plan on ${says(need)}${tight && tight.h < need.h ? `, or ${says(tight)} if small steps are split` : ""}.` : tight ? `To finish by ${short(a.due)}, split small steps and plan on ${says(tight)}.` : `There's no way to reach ${short(a.due)} from this start.`} You can change your usual hours in Settings.</p>` : ""}</div>
@@ -1049,7 +1176,7 @@ function fillSheet() {
 function pushSheet() {
   const list = armies.filter(a => planned([a]).length), plan = pushBack(ctx.army || null), moves = plan.moves || [];
   ctx.moves = moves; ctx.label = ctx.army ? `Pushed back ${armyOf(ctx.army).name}` : "Pushed everything back";
-  return `<h2>Push back</h2><p class="soft">Brings late work to this week and moves later steps only as far as they need. Nothing is saved until you say so.</p>
+  return `<h2>Push back</h2><p class="soft">Brings late work to this week and moves later work only as far as it needs. Nothing is saved until you say so.</p>
     <label>Which armies <select name="army" data-do="ctx"><option value="">All of them</option>${list.map(a => `<option value="${a.id}" ${a.id === ctx.army ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select></label>
     <div class="preview">${plan.stuck ? `<p class="late">${esc(stepName(plan.stuck.s))} doesn't fit anywhere, because its builder has no free hours.</p>` : moves.length ? previewHTML(moves) : `<p>Nothing is late here, so nothing needs to move.</p>`}</div>
     <div class="row"><button class="go" data-act="savemoves" ${moves.length ? "" : "disabled"}>Save plan</button><button data-act="close">Cancel</button></div>`;
@@ -1063,17 +1190,17 @@ function daySheet() {
 }
 function timeSheet() {
   const [a, s] = find(ctx.army, ctx.key), h = ctx.minutes === undefined ? "" : Math.floor(ctx.minutes / 60), m = ctx.minutes === undefined ? "" : ctx.minutes % 60;
-  return `<h2>${ctx.run ? "Save this time" : "Add time"}</h2><p class="soft">${esc(a?.name || "")}: ${esc(s ? stepName(s) : "a step that has changed")}</p>
+  return `<h2>${ctx.run ? "Save this time" : "Add time"}</h2><p class="soft">${esc(a?.name || "")}: ${esc(s ? stepName(s) : unitOf(a, ctx.unit)?.name || "a step that has changed")}</p>
     <form data-form="time"><div class="grid2"><label>Hours <input type="number" name="h" min="0" max="999" inputmode="numeric" value="${h}"></label><label>Minutes <input type="number" name="m" min="0" max="59" inputmode="numeric" value="${m}"></label>
       <label>Builder <select name="p">${BOTH.map(p => `<option value="${p}" ${p === (ctx.who || me) ? "selected" : ""}>${esc(nameOf(p))}</option>`).join("")}</select></label><label>Day <input type="date" name="d" value="${iso(ctx.day ?? today())}" max="${iso(today())}"></label></div>
       <label class="tick"><input type="checkbox" name="old"> This was before I started tracking, so leave the day off</label>${errLine()}
       <div class="row"><button class="go">Save time</button>${ctx.run ? `<button type="button" data-act="close">Keep timing</button><span class="gap"></span><button type="button" class="bad" data-act="droptimer">Throw away</button>` : `<button type="button" data-act="close">Cancel</button>`}</div></form>`;
 }
 function timesSheet() {
-  const a = armyOf(ctx.army), rows = [...spent(a)].reverse(), st = t => a.steps.find(s => s.units.some(u => u.id === t.unit));
+  const a = armyOf(ctx.army), rows = [...spent(a)].reverse(), st = t => a.parts.find(s => s.units.some(u => u.id === t.unit));
   return `<h2>Time on ${esc(a.name)}</h2><p class="soft">${BOTH.map(p => `${esc(nameOf(p))}: ${exact(sum(rows.filter(t => t.who === p)))}`).join(" · ")}</p>
-    ${rows.map(t => `<p class="line">${t.who ? badge(t.who) : ""}<span>${esc(st(t) ? stepName(st(t)) : "A step that's gone")}<span class="soft"> · ${t.day === null ? "before tracking" : short(t.day)}</span></span><b>${exact(t.minutes)}</b>${t.op ? "" : `<button data-act="deltime" data-id="${t.id}">Remove</button>`}</p>`).join("") || `<p>No time logged yet. Start the timer on a step, or add time you've already spent.</p>`}
-    <label>Add time to <select name="to" data-do="timeto"><option value="">Choose a step…</option>${a.steps.map(s => `<option value="${s.key}">${esc(stepName(s))}</option>`).join("")}</select></label>${closeRow()}`;
+    ${rows.map(t => `<p class="line">${t.who ? badge(t.who) : ""}<span>${esc(st(t) ? stepName(st(t)) : "Something that's gone")}<span class="soft"> · ${t.day === null ? "before tracking" : short(t.day)}</span></span><b>${exact(t.minutes)}</b>${t.op ? "" : `<button data-act="deltime" data-id="${t.id}">Remove</button>`}</p>`).join("") || `<p>No time logged yet. Start the timer on a step or unit, or add time you've already spent.</p>`}
+    <label>Add time to <select name="to" data-do="timeto"><option value="">Choose…</option>${a.parts.map(s => `<option value="${s.key}">${esc(stepName(s))}</option>`).join("")}</select></label>${closeRow()}`;
 }
 const KINDS = [["foot", "Foot squad"], ["hero", "Single foot model"], ["mount", "Mount"], ["bike", "Bike"], ["vehicle", "Vehicle"], ["monster", "Monster"]];
 function setSheet() {
@@ -1100,6 +1227,11 @@ const acts = {
   week: d => sheet(weekSheet, { week: +d.week }),
   day: d => sheet(daySheet, { day: +d.day }),
   fill: d => sheet(fillSheet, { army: d.army || (placing?.army) || (planned().length ? "" : current()?.id) }),
+  units: d => sheet(unitsSheet, { army: d.army || placing?.army || (tab === "calendar" ? planned().filter(x => x.to >= thisWeek()).sort(soonest)[0]?.a.id : "") || current()?.id, week: d.week, edit: d.key }),
+  saveunits: saveUnits,
+  apart: d => { taken.has(d.id) ? taken.delete(d.id) : taken.add(d.id); render() },
+  ungroup: d => { const [a, s] = find(d.army, d.key); $("#sheet").close(); if (s) changeSteps(`${stepName(s)} is broken up`, s.units.map(u => newSlot(a, u, ""))) },
+  regroup: d => { const a = armyOf(d.army), s = a.steps.find(s => s.key === d.key); changeSteps(`${stepName(s)} is whole again`, s.units.filter(u => u.own).map(u => newSlot(a, u, ""))); paint() },
   push: () => sheet(pushSheet, { army: "" }),
   undo: undoLast,
   view: d => { view = d.v; keep.set("bench-view", view); render() },
@@ -1119,7 +1251,7 @@ const acts = {
   saveweek: () => putHours(p => { const v = $(`#sheet [name=h${p}]`).value; return v === "" ? NaN : +v }),
   usual: () => putHours(() => null),
   away: () => { if (!me) return askWho(); putHours(p => p === me ? 0 : undefined) },
-  time: d => { if (!me) return askWho(() => acts.time(d)); if (timing()) return acts.stop(); keep.set("bench-timer", { army: d.army, key: d.key, start: Date.now(), who: me }); $("#sheet").open && $("#sheet").close(); render() },
+  time: d => { if (!me) return askWho(() => acts.time(d)); if (timing()) return acts.stop(); keep.set("bench-timer", { army: d.army, key: d.key, unit: find(d.army, d.key)[1]?.units[0].id, start: Date.now(), who: me }); $("#sheet").open && $("#sheet").close(); render() },
   stop: () => { const t = timing(); if (t) sheet(timeSheet, { ...t, run: true, minutes: Math.max(1, Math.round((Date.now() - t.start) / 6e4)), day: localDay(new Date(t.start)) }) },
   droptimer: () => { keep.set("bench-timer", null); $("#sheet").close(); render() },
   addtime: d => sheet(timeSheet, { army: d.army, key: d.key }),
@@ -1132,9 +1264,9 @@ const acts = {
 };
 function goArmy(id, key) {
   tab = "armies"; keep.set("bench-tab", tab); sel = id; keep.set("bench-sel", sel); earlierMode = false; shutDone();
-  const a = armyOf(id), i = a?.steps.findIndex(s => s.key === key); if (i >= 0) shut.delete(i);
+  const a = armyOf(id), s = key && find(id, key)[1], u = s && (s.units.find(u => get(a, u) < u.n) || s.units[0]), i = u ? a.steps.indexOf(u.step) : -1; if (i >= 0) shut.delete(i);
   render(); scrollTo({ top: 0 }); $("#nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  if (i >= 0) document.getElementById("s-" + key)?.scrollIntoView({ block: "start" });
+  if (i >= 0) document.getElementById(s.kind === "step" ? "s-" + key : "u-" + u.id)?.scrollIntoView({ block: "start" });
 }
 function putHours(value) {
   const w = ctx.week, todo = BOTH.map(p => { let v = value(p); if (v === cfg["hours" + p]) v = null; return [p, v] }).filter(([, v]) => v !== undefined);
@@ -1144,9 +1276,16 @@ function putHours(value) {
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) acts[b.dataset.act](b.dataset) });
 const picks = {
-  start: v => { const [a, s] = find(ctx.army, ctx.key), len = s.date === null ? 0 : to(s) - from(s); if (v) { moveStep(a, s, +v, +v + len); at = monthOf(+v); paint() } },
-  by: v => { chooseBy(ctx.army, { byStep: ctx.key }, v); if (sheetFn === stepSheet) paint() },
-  add: v => { const [id, key] = v.split("|"), [a, s] = find(id, key); if (s) { moveStep(a, s, ctx.week, ctx.week); paint() } },
+  start: v => { const [a, s] = find(ctx.army, ctx.key), len = s.loose || s.date === null ? 0 : to(s) - from(s); if (v === "home") { if (!s.loose) changeSteps(`${stepName(s)} is back with its step`, [newSlot(a, s.units[0], "")]); paint() } else if (v) { moveStep(a, s, +v, +v + len); at = monthOf(+v); paint() } },
+  by: v => { chooseBy(ctx.army, ctx.key.startsWith("g:") ? { byPart: ctx.key } : ctx.key.startsWith("u:") ? { byUnit: ctx.key.slice(2) } : { byStep: ctx.key }, v); if (sheetFn === stepSheet) paint() },
+  group: v => {
+    const [a, s] = find(ctx.army, ctx.key), u = s.units[0], g = a.parts.find(p => p.key === v);
+    if (v === "new") return sheet(unitsSheet, { army: a.id, picked: new Set([u.id]), week: from(s) ?? "" });
+    ctx.key = "u:" + u.id;
+    changeSteps(g ? `${u.name} is in ${g.title}` : `${u.name} is back with its step`, [newSlot(a, u, g ? slotText(from(g), to(g), g.title) : "")]); paint();
+  },
+  quiet: (v, el) => { ctx[el.name] = v },
+  unitarmy: v => { ctx.army = v; ctx.picked = undefined; paint() },
   ctx: (v, el) => { ctx[el.name] = v; if (sheetFn === fillSheet) ctx.start = ctx.keep = undefined; paint() },
   ctxn: (v, el) => { ctx[el.name] = +v; paint() },
   ctxb: (v, el) => { ctx[el.name] = el.checked; paint() },
@@ -1160,6 +1299,11 @@ $("#sheet").addEventListener("change", e => {
     t.disabled = true;
     return credit(`${h.n} ${u?.name || h.unit}: built by ${nameOf(+v)}`, { army: h.army, unit: h.unit, day: iso(h.day), was: h.who }, +v, h.who).then(() => { if (sheetFn === daySheet) paint() });
   }
+  if ("pick" in t.dataset) {
+    const a = armyOf(ctx.army), key = t.name.slice(2), todo = t.name[0] === "u" ? [key] : a.steps.find(s => s.key === key).units.filter(u => get(a, u) < u.n).map(u => u.id);
+    for (const id of todo) t.checked ? ctx.picked.add(id) : ctx.picked.delete(id);
+    ctx.err = ""; return paint();
+  }
   picks[t.dataset.do]?.(v, t);
 });
 $("#sheet").addEventListener("close", () => { sheetFn = null; whoThen = null; setTimeout(() => { if (!inUse()) load() }, 400) });
@@ -1172,7 +1316,7 @@ $("#sheet").addEventListener("submit", async e => {
     if (!f.old && (d === null || d > today())) return bad("Choose a day up to today.");
     const op = crypto.randomUUID();
     if (ctx.run) keep.set("bench-timer", null);
-    $("#sheet").close(); enqueue({ path: "/time", op, id: op, army: ctx.army, unit: ctx.key, who: +f.p, day: f.old ? null : iso(d), minutes }); render(); toast(`Saved ${exact(minutes)}`);
+    $("#sheet").close(); enqueue({ path: "/time", op, id: op, army: ctx.army, unit: find(ctx.army, ctx.key)[1]?.units[0].id || ctx.unit || ctx.key, who: +f.p, day: f.old ? null : iso(d), minutes }); render(); toast(`Saved ${exact(minutes)}`);
   } else {
     const set = {};
     for (const [k, v] of Object.entries(f)) { const x = k.startsWith("name") ? v.trim() : +v; if (v === "" && !k.startsWith("name")) return bad("Fill in every number."); if (x !== cfg[k]) set[k] = x }
